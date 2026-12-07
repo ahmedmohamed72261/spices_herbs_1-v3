@@ -1,21 +1,32 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/router";
+import { motion, AnimatePresence } from "motion/react";
+import { FiArrowRight, FiGlobe, FiSearch, FiX } from "react-icons/fi";
 import Layout from "@/components/Layout";
+import PageHero from "@/components/PageHero";
 import { useAppStore } from "@/store";
-import { translations } from "@/lib/translations";
 import { oldProductsData, OldProduct } from "@/lib/oldProjectData";
 import api from "@/lib/api";
 
 export default function ProductsPage() {
+  const router = useRouter();
   const { language } = useAppStore();
   const isEn = language === "en";
 
   const [products, setProducts] = useState<OldProduct[]>(oldProductsData);
   const [activeCategory, setActiveCategory] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   useEffect(() => {
-    // Attempt fetch from API, fallback to oldProductsData
+    const qCat = router.query.category as string | undefined;
+    if (qCat) {
+      setActiveCategory(qCat.toLowerCase());
+    }
+  }, [router.query.category]);
+
+  useEffect(() => {
     const fetchApiProducts = async () => {
       try {
         const res = await api.get("/products");
@@ -30,27 +41,26 @@ export default function ProductsPage() {
             description: item.description || item.short_description_en || "",
             description_en: item.description_en || item.description,
             description_ar: item.description_ar || item.description,
-            image: item.image?.startsWith("http") || item.image?.startsWith("/")
-              ? item.image
-              : `/assets/img/case/01.jpg`,
+            image:
+              item.image?.startsWith("http") || item.image?.startsWith("/")
+                ? item.image
+                : "/assets/img/case/01.jpg",
             category: {
               _id: item.category?._id || item.category?.id || "cat",
               name: item.category?.name_en || item.category?.name || "Herbs",
-              slug: item.category?.slug || "herbs"
+              slug: item.category?.slug || "herbs",
             },
-            inStock: item.inStock ?? true
+            inStock: item.inStock ?? true,
           }));
           setProducts(mapped);
         }
-      } catch (err) {
+      } catch {
         // Fallback already set to oldProductsData
       }
     };
-
     fetchApiProducts();
   }, []);
 
-  // Compute categories
   const categoryCounts = products.reduce((acc: Record<string, number>, p) => {
     const slug = p.category?.slug?.toLowerCase() || "herbs";
     acc[slug] = (acc[slug] || 0) + 1;
@@ -61,270 +71,194 @@ export default function ProductsPage() {
     { slug: "all", label_en: "All", label_ar: "الكل", count: products.length },
     { slug: "herbs", label_en: "Herbs", label_ar: "الأعشاب", count: categoryCounts["herbs"] || 0 },
     { slug: "spices", label_en: "Spices", label_ar: "التوابل", count: categoryCounts["spices"] || 0 },
-    { slug: "seeds", label_en: "Seeds", label_ar: "البذور", count: categoryCounts["seeds"] || 0 }
+    { slug: "seeds", label_en: "Seeds", label_ar: "البذور", count: categoryCounts["seeds"] || 0 },
   ];
 
-  const filteredProducts = activeCategory === "all"
-    ? products
-    : products.filter(p => p.category?.slug?.toLowerCase() === activeCategory.toLowerCase());
+  const filteredProducts = products.filter((p) => {
+    const matchesCat =
+      activeCategory === "all" ||
+      p.category?.slug?.toLowerCase() === activeCategory.toLowerCase() ||
+      p.category?._id?.toLowerCase() === activeCategory.toLowerCase();
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return matchesCat;
+    const name = `${p.name || ""} ${p.name_en || ""} ${p.name_ar || ""}`.toLowerCase();
+    return matchesCat && name.includes(q);
+  });
 
   return (
     <Layout
-      title={isEn ? "Portfolio - Kingdom Spices Herbs" : "معرض المنتجات - كينجدوم سبايسز هيربس"}
+      title={isEn ? "Export Portfolio - Falcon Herbs" : "معرض المنتجات - فالكون هيربس"}
       description={
         isEn
           ? "Browse our complete catalog of organic herbs, spices, and seeds exported to over 50 countries."
           : "تصفح قائمة منتجاتنا الشاملة من الأعشاب والبهارات والبذور العضوية المصدرة لأكثر من 50 دولة."
       }
     >
-      <main className="main">
-        {/* ── Breadcrumb ────────────────────────────────────── */}
-        <div
-          className="site-breadcrumb"
-          style={{ background: "url(/assets/img/breadcrumb/breadcrumb.jpg) no-repeat center center / cover" }}
-        >
-          <div className="container">
-            <h2 className="breadcrumb-title">{isEn ? "Portfolio" : "منتجاتنا"}</h2>
-            <ul className="breadcrumb-menu">
-              <li>
-                <Link href="/">{isEn ? "Home" : "الرئيسية"}</Link>
-              </li>
-              <li className="active">{isEn ? "Portfolio" : "منتجاتنا"}</li>
-            </ul>
-          </div>
-        </div>
+      <main className={`bg-[#f4f8f5] dark:bg-[#070b08] transition-colors ${isEn ? "" : "rtl"}`}>
+        <PageHero
+          badge={isEn ? "Export Grade A · 99.8% Purity" : "درجة تصدير أولى · نقاء 99.8%"}
+          title={isEn ? "Botanical" : "معرض"}
+          accentWord={isEn ? "Portfolio" : "المنتجات"}
+          subtitle={
+            isEn
+              ? "Hand-harvested Egyptian herbs, spices, and seeds available in whole, TBC tea-cut, crushed, and powder grades."
+              : "أعشاب وتوابل وبذور مصرية مقطوفة بعناية ومتوفرة بأشكال كاملة ومجروشة وتقطيع شاي وبودرة."
+          }
+          breadcrumbs={[
+            { label: isEn ? "Home" : "الرئيسية", href: "/" },
+            { label: isEn ? "Products" : "المنتجات" },
+          ]}
+        />
 
-        {/* ── Case Area ─────────────────────────────────────── */}
-        <div className="case-area py-120">
-          <div className="container">
-            {/* Filter Buttons */}
-            <div className="text-center mb-5">
-              <div className="d-flex flex-wrap justify-content-center gap-2">
-                {categories.map(cat => (
+        <section className="py-14 lg:py-20">
+          <div className="max-w-[1260px] mx-auto px-6 lg:px-12">
+            {/* Filter + Search Bar */}
+            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-10">
+              <div className="inline-flex items-center gap-2 flex-wrap p-1.5 rounded-full glass-luxury shadow-sm">
+                {categories.map((cat) => (
                   <button
                     key={cat.slug}
                     type="button"
                     onClick={() => setActiveCategory(cat.slug)}
-                    className={`theme-btn filter-btn ${
-                      activeCategory === cat.slug ? "active" : ""
-                    }`}
-                    style={{
-                      background: activeCategory === cat.slug ? "#0F4229" : "#5B8C51",
-                      opacity: activeCategory === cat.slug ? 1 : 0.9,
-                      padding: "10px 22px",
-                      borderRadius: "50px",
-                      fontSize: "15px"
-                    }}
+                    className={`px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all ${activeCategory === cat.slug
+                        ? "bg-[#10b981] text-white shadow-md"
+                        : "text-[#4a6355] dark:text-neutral-300 hover:text-[#059669] dark:hover:text-[#34d399]"
+                      }`}
                   >
                     {isEn ? cat.label_en : cat.label_ar} ({cat.count})
                   </button>
                 ))}
               </div>
+
+              <div className="relative min-w-[260px]">
+                <FiSearch className="w-4 h-4 text-[#4a6355] dark:text-neutral-400 absolute top-1/2 -translate-y-1/2 start-4" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={isEn ? "Search botanicals..." : "ابحث عن منتج..."}
+                  className="w-full ps-11 pe-4 py-2.5 rounded-full glass-luxury text-sm text-[#0f2419] dark:text-white placeholder:text-[#4a6355]/70 dark:placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#10b981]"
+                />
+              </div>
             </div>
 
-            {/* Products Grid: 3 columns desktop, 2 columns tablet, 1 column mobile */}
             {filteredProducts.length === 0 ? (
-              <div className="text-center py-5">
-                <h3>{isEn ? "No products found in this category" : "لا توجد منتجات في هذا التصنيف"}</h3>
+              <div className="glass-luxury rounded-[28px] p-12 text-center">
+                <h3 className="text-lg font-bold text-[#0f2419] dark:text-white">
+                  {isEn ? "No products found in this category" : "لا توجد منتجات في هذا التصنيف"}
+                </h3>
               </div>
             ) : (
-              <div className="products-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredProducts.map(product => {
-                  const pName = isEn
-                    ? (product.name_en || product.name)
-                    : (product.name_ar || product.name);
-                  const pCat = isEn
-                    ? (product.category?.name || "Herbs")
-                    : (product.category?.slug === "herbs"
-                        ? "الأعشاب"
-                        : product.category?.slug === "spices"
+              <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+                <AnimatePresence>
+                  {filteredProducts.map((product) => {
+                    const pName = isEn
+                      ? product.name_en || product.name
+                      : product.name_ar || product.name;
+                    const pDesc = isEn
+                      ? product.description_en || product.description || ""
+                      : product.description_ar || product.description || "";
+                    const pCat = isEn
+                      ? product.category?.name || "Herbs"
+                      : product.category?.slug === "spices"
                         ? "التوابل"
                         : product.category?.slug === "seeds"
-                        ? "البذور"
-                        : "الأعشاب");
-                  const pId = product._id || product.id;
+                          ? "البذور"
+                          : "الأعشاب";
+                    const pId = product._id || product.id;
 
-                  return (
-                    <div key={pId} className="w-full">
-                      <div
-                        className="case-item group position-relative overflow-hidden rounded-2xl bg-white shadow-md hover:shadow-2xl transition-all duration-500 d-flex flex-column"
-                        style={{
-                          borderRadius: "16px",
-                          width: "100%",
-                          border: "1px solid rgba(15, 66, 41, 0.08)"
-                        }}
+                    return (
+                      <motion.div
+                        key={pId}
+                        layout
+                        initial={{ opacity: 0, scale: 0.96 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        transition={{ duration: 0.3 }}
+                        className="glass-luxury group rounded-[28px] overflow-hidden hover:border-[#34d399]/50 hover:-translate-y-1.5 transition-all duration-300 flex flex-col p-3.5"
                       >
-                        {/* Image Frame */}
-                        <div
-                          className="case-img position-relative overflow-hidden w-100"
-                          style={{
-                            height: "320px",
-                            backgroundColor: "#f4f6f4",
-                            margin: 0
-                          }}
-                        >
+                        <div className="relative aspect-[4/3] rounded-[20px] overflow-hidden bg-[#e8f1eb] dark:bg-[#0d1510]">
                           <img
                             src={product.image}
                             alt={pName}
-                            className="w-100 h-100 object-cover group-hover:scale-108 transition-transform duration-700"
-                            style={{ objectFit: "cover" }}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                           />
-
-                          {/* Hover Overlay */}
-                          <div
-                            className="position-absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 d-flex align-items-center justify-content-center"
-                            style={{
-                              background: "rgba(15, 66, 41, 0.55)",
-                              top: 0,
-                              left: 0,
-                              right: 0,
-                              bottom: 0
-                            }}
+                          <button
+                            type="button"
+                            onClick={() => setPreviewImage(product.image)}
+                            className="absolute top-3 end-3 w-9 h-9 rounded-full bg-[#070b08]/75 hover:bg-[#10b981] text-white backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all"
+                            title={isEn ? "Zoom Image" : "تكبير الصورة"}
                           >
-                            <button
-                              type="button"
-                              className="d-flex align-items-center justify-content-center rounded-circle border-0 text-success bg-white shadow-lg"
-                              onClick={() => setPreviewImage(product.image)}
-                              title={isEn ? "Zoom Image" : "تكبير الصورة"}
-                              style={{
-                                width: "52px",
-                                height: "52px",
-                                fontSize: "20px",
-                                cursor: "pointer",
-                                color: "#5B8C51"
-                              }}
-                            >
-                              <i className="far fa-plus"></i>
-                            </button>
-                          </div>
-
-                          {/* Category Badge */}
-                          <span
-                            className="position-absolute px-3 py-1 rounded-pill text-white fw-bold shadow-sm"
-                            style={{
-                              top: "16px",
-                              left: isEn ? "16px" : "auto",
-                              right: isEn ? "auto" : "16px",
-                              background: "rgba(15, 66, 41, 0.85)",
-                              fontSize: "12px",
-                              letterSpacing: "0.5px",
-                              backdropFilter: "blur(4px)",
-                              zIndex: 2
-                            }}
-                          >
+                            <FiGlobe className="w-4 h-4" />
+                          </button>
+                          <span className="absolute top-3 start-3 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#10b981] text-white shadow-sm">
                             {pCat}
                           </span>
                         </div>
 
-                        {/* Content Box */}
-                        <div
-                          className="case-content p-4 d-flex align-items-center justify-content-between bg-white w-100"
-                          style={{
-                            position: "relative",
-                            bottom: 0,
-                            left: 0,
-                            right: 0,
-                            margin: 0,
-                            boxShadow: "none",
-                            borderTop: "1px solid #f0f3f0"
-                          }}
-                        >
-                          <div className="case-content-info pe-3">
-                            <small
-                              className="d-block mb-1 fw-bold text-uppercase"
-                              style={{ color: "#5B8C51", fontSize: "12px", letterSpacing: "1px" }}
-                            >
-                              {pCat}
-                            </small>
-                            <h4 className="m-0">
-                              <Link
-                                href={`/products/${pId}`}
-                                className="text-decoration-none fw-bold"
-                                style={{
-                                  color: "#0F4229",
-                                  fontSize: "19px",
-                                  display: "-webkit-box",
-                                  WebkitLineClamp: 1,
-                                  WebkitBoxOrient: "vertical",
-                                  overflow: "hidden"
-                                }}
-                              >
-                                {pName}
-                              </Link>
-                            </h4>
+                        <div className="pt-5 px-2 pb-1 flex flex-col flex-1 justify-between">
+                          <div>
+                            <h3 className="font-headline-sm text-lg font-bold text-[#0f2419] dark:text-white mb-1.5 group-hover:text-[#059669] dark:group-hover:text-[#34d399] transition-colors">
+                              <Link href={`/products/${pId}`}>{pName}</Link>
+                            </h3>
+                            {pDesc && (
+                              <p className="text-xs sm:text-sm text-[#4a6355] dark:text-neutral-300 line-clamp-2 leading-relaxed mb-5">
+                                {pDesc}
+                              </p>
+                            )}
                           </div>
 
-                          <Link
-                            href={`/products/${pId}`}
-                            className="case-arrow shrink-0 d-flex align-items-center justify-content-center text-white rounded-circle text-decoration-none"
-                            style={{
-                              width: "48px",
-                              height: "48px",
-                              background: "#5B8C51",
-                              transition: "all 0.3s ease"
-                            }}
-                            title={isEn ? "View Product" : "عرض المنتج"}
-                          >
-                            <i className={isEn ? "far fa-arrow-right" : "far fa-arrow-left"}></i>
-                          </Link>
+                          <div className="pt-3.5 border-t border-black/10 dark:border-white/10 flex items-center justify-between">
+                            <Link
+                              href={`/products/${pId}`}
+                              className="text-[#059669] dark:text-[#34d399] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 hover:text-[#0f3822] dark:hover:text-white transition-colors"
+                            >
+                              <span>{isEn ? "View Details" : "تفاصيل المنتج"}</span>
+                              <FiArrowRight className={`w-3.5 h-3.5 ${isEn ? "" : "rotate-180"}`} />
+                            </Link>
+                            <Link
+                              href="/contact"
+                              className="px-4 py-1.5 rounded-full bg-[#10b981]/15 hover:bg-[#10b981] text-[#059669] dark:text-[#34d399] hover:text-white text-xs font-extrabold transition-all"
+                            >
+                              {isEn ? "Inquire" : "طلب تسعير"}
+                            </Link>
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
+              </motion.div>
             )}
           </div>
-        </div>
+        </section>
 
-        {/* ── Image Lightbox Modal ───────────────────────────── */}
-        {previewImage && (
-          <div
-            className="modal-backdrop-custom fixed-top w-100 h-100 d-flex align-items-center justify-content-center"
-            style={{
-              position: "fixed",
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              backgroundColor: "rgba(0,0,0,0.88)",
-              zIndex: 99999
-            }}
-            onClick={() => setPreviewImage(null)}
-          >
-            <div
-              className="position-relative p-2"
-              style={{ maxWidth: "90%", maxHeight: "90%" }}
-              onClick={e => e.stopPropagation()}
+        {/* Image Lightbox */}
+        <AnimatePresence>
+          {previewImage && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setPreviewImage(null)}
+              className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8 cursor-pointer"
             >
-              <button
-                type="button"
-                className="btn-close btn-close-white position-absolute top-0 end-0 m-3"
-                onClick={() => setPreviewImage(null)}
-                style={{
-                  background: "#da1d25",
-                  color: "#fff",
-                  borderRadius: "50%",
-                  width: "36px",
-                  height: "36px",
-                  border: "none",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center"
-                }}
-              >
-                <i className="far fa-times text-white"></i>
-              </button>
-              <img
-                src={previewImage}
-                alt="Enlarged preview"
-                className="img-fluid rounded-3 shadow-2xl"
-                style={{ maxHeight: "80vh", objectFit: "contain" }}
-              />
-            </div>
-          </div>
-        )}
+              <div className="relative max-w-4xl max-h-[85vh] rounded-2xl overflow-hidden border border-white/20 shadow-2xl">
+                <button
+                  onClick={() => setPreviewImage(null)}
+                  className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/60 hover:bg-[#10b981] text-white flex items-center justify-center transition-all"
+                >
+                  <FiX className="w-6 h-6" />
+                </button>
+                <img
+                  src={previewImage}
+                  alt="Product Preview"
+                  className="w-full h-full object-contain max-h-[80vh]"
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
     </Layout>
   );

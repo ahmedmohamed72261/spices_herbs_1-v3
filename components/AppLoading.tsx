@@ -1,158 +1,75 @@
 import { motion, AnimatePresence } from 'motion/react';
+import { useAppStore } from '@/store';
 
 interface AppLoadingProps {
   show: boolean;
 }
 
 export default function AppLoading({ show }: AppLoadingProps) {
+  const { language } = useAppStore();
+  const isEn = language === 'en';
+
   return (
     <AnimatePresence>
       {show && (
         <motion.div
-          className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-background/95 backdrop-blur-2xl"
+          className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-[#070b08]/95 backdrop-blur-2xl overflow-hidden"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.3 } }}
+          exit={{ opacity: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
           aria-live="polite"
           aria-busy="true"
         >
-          {/* Ambient Radial Soft Glow */}
-          <div className="absolute w-96 h-96 rounded-full bg-gradient-to-tr from-secondary/20 via-primary/10 to-transparent blur-3xl pointer-events-none animate-pulse" />
+          <div className="pointer-events-none absolute -top-24 left-1/3 w-[380px] h-[380px] rounded-full bg-[#10b981]/20 blur-[130px] animate-pulse" />
+          <div className="pointer-events-none absolute -bottom-24 right-1/3 w-[380px] h-[380px] rounded-full bg-[#5B8C51]/20 blur-[130px] animate-pulse" />
 
-          {/* Floating Leaf & Text (No Box/Square Container) */}
           <motion.div
-            className="relative flex flex-col items-center gap-6"
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.95, opacity: 0 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="relative flex flex-col items-center gap-6 px-10 py-9 rounded-[32px] bg-white/[0.04] backdrop-blur-2xl border border-[#10b981]/25 shadow-[0_24px_80px_rgba(0,0,0,0.65)]"
+            initial={{ scale: 0.92, opacity: 0, y: 12 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0.96, opacity: 0, y: -8 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
-            {/* Animated Botanical Leaf SVG */}
             <div className="relative w-28 h-28 flex items-center justify-center">
-              <svg
-                viewBox="0 0 100 100"
-                className="w-full h-full drop-shadow-[0_8px_20px_rgba(155,68,37,0.3)] overflow-visible"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                {/* --- GHOST BACKGROUND PATHS FOR HIGH CONTRAST --- */}
-                <path
-                  d="M50 10 C 20 30, 10 70, 50 90 C 90 70, 80 30, 50 10 Z"
-                  stroke="var(--color-outline-variant)"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  opacity="0.4"
-                />
-                <path
-                  d="M50 90 C 50 60, 50 30, 50 10"
-                  stroke="var(--color-outline-variant)"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  opacity="0.4"
-                />
-                <path
-                  d="M50 65 C 38 58, 30 52, 26 48 M50 48 C 40 42, 34 36, 32 32"
-                  stroke="var(--color-outline-variant)"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  opacity="0.4"
-                />
-                <path
-                  d="M50 65 C 62 58, 70 52, 74 48 M50 48 C 60 42, 66 36, 68 32"
-                  stroke="var(--color-outline-variant)"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  opacity="0.4"
-                />
+              <motion.div
+                className="absolute inset-0 rounded-full border-2 border-transparent border-t-[#34d399] border-r-[#10b981]/40"
+                animate={{ rotate: 360 }}
+                transition={{ duration: 1.6, repeat: Infinity, ease: 'linear' }}
+              />
+              <motion.div
+                className="absolute inset-2 rounded-full border border-transparent border-b-[#e9c46a]/70 border-l-[#e9c46a]/25"
+                animate={{ rotate: -360 }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: 'linear' }}
+              />
 
-                {/* --- ANIMATED OVERLAY PATHS --- */}
-                {/* Outer Leaf Contour */}
-                <motion.path
-                  d="M50 10 C 20 30, 10 70, 50 90 C 90 70, 80 30, 50 10 Z"
-                  stroke="var(--color-secondary)"
-                  strokeWidth="4.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: [0, 1, 1, 0] }}
-                  transition={{
-                    duration: 2.2,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                  }}
-                />
-
-                {/* Central Leaf Vein */}
-                <motion.path
-                  d="M50 90 C 50 60, 50 30, 50 10"
-                  stroke="var(--color-primary)"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: [0, 1, 1, 0] }}
-                  transition={{
-                    duration: 2.2,
-                    delay: 0.15,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                  }}
-                />
-
-                {/* Left Side Veins */}
-                <motion.path
-                  d="M50 65 C 38 58, 30 52, 26 48 M50 48 C 40 42, 34 36, 32 32"
-                  stroke="var(--color-secondary)"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: [0, 1, 1, 0] }}
-                  transition={{
-                    duration: 2.2,
-                    delay: 0.3,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                  }}
-                />
-
-                {/* Right Side Veins */}
-                <motion.path
-                  d="M50 65 C 62 58, 70 52, 74 48 M50 48 C 60 42, 66 36, 68 32"
-                  stroke="var(--color-secondary)"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: [0, 1, 1, 0] }}
-                  transition={{
-                    duration: 2.2,
-                    delay: 0.3,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                  }}
-                />
-              </svg>
-            </div>
-
-            {/* Typography & High-Contrast Progress Line */}
-            <div className="flex flex-col items-center gap-3">
-              <span className="font-headline-sm text-lg font-black tracking-[0.35em] uppercase text-primary drop-shadow-sm">
-                HerboJet
-              </span>
-
-              {/* Progress Line Track */}
-              <div className="w-32 h-1 rounded-full bg-outline-variant/40 overflow-hidden relative">
-                <motion.div
-                  className="absolute inset-y-0 left-0 bg-gradient-to-r from-secondary via-primary to-secondary rounded-full w-full"
-                  animate={{
-                    x: ['-100%', '100%']
-                  }}
-                  transition={{
-                    duration: 1.5,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                  }}
+              <div className="w-20 h-20 rounded-full bg-white p-1.5 shadow-xl ring-2 ring-[#10b981]/40 overflow-hidden flex items-center justify-center">
+                <img
+                  src="/assets/img/logo/falcon-herbs-logo.jpg"
+                  alt="Falcon Herbs"
+                  className="w-full h-full object-contain rounded-full"
                 />
               </div>
+            </div>
+
+            <div className="flex flex-col items-center text-center gap-1.5">
+              <span className="font-headline-sm text-lg sm:text-xl font-extrabold tracking-[0.28em] uppercase text-white">
+                {isEn ? 'FALCON HERBS' : 'فالكون هيربس'}
+              </span>
+              <span className="text-[10px] font-bold tracking-[0.22em] uppercase text-[#34d399]">
+                {isEn ? "Nature's Goodness · Our Priority" : 'خيرات الطبيعة · أولويتنا'}
+              </span>
+            </div>
+
+            <div className="w-44 h-1 rounded-full bg-white/10 overflow-hidden relative">
+              <motion.div
+                className="absolute inset-y-0 left-0 w-1/2 rounded-full bg-gradient-to-r from-transparent via-[#34d399] to-transparent"
+                animate={{ x: ['-100%', '220%'] }}
+                transition={{
+                  duration: 1.25,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                }}
+              />
             </div>
           </motion.div>
         </motion.div>
@@ -160,6 +77,3 @@ export default function AppLoading({ show }: AppLoadingProps) {
     </AnimatePresence>
   );
 }
-
-
-

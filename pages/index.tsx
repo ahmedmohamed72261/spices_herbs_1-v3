@@ -1,20 +1,19 @@
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import Layout from '@/components/Layout';
+import HeroFuturisticBotanicals from '@/components/HeroFuturisticBotanicals';
 import { motion, AnimatePresence, useInView } from 'motion/react';
 import { useAppStore } from '@/store';
 import api from '@/lib/api';
+import { oldProductsData, OldProduct } from '@/lib/oldProjectData';
 import {
-  oldProductsData,
-  oldServicesData,
-  oldTestimonialsData,
-  oldFaqData,
-  OldProduct
-} from '@/lib/oldProjectData';
-import { FiChevronLeft, FiChevronRight, FiPlus, FiX } from 'react-icons/fi';
-import HeroFuturisticBotanicals from '@/components/HeroFuturisticBotanicals';
+  FiArrowRight,
+  FiGlobe,
+  FiPlay,
+  FiX,
+} from 'react-icons/fi';
+import { FaCertificate, FaHeadset, FaLeaf } from 'react-icons/fa';
 
-/* ── CountUp Number Component ────────────────────────────────── */
 function CountUp({ target, suffix = '' }: { target: number; suffix?: string }) {
   const [count, setCount] = useState(0);
   const ref = useRef(null);
@@ -23,7 +22,7 @@ function CountUp({ target, suffix = '' }: { target: number; suffix?: string }) {
   useEffect(() => {
     if (!inView) return;
     let start = 0;
-    const duration = 1800;
+    const duration = 1600;
     const stepTime = 20;
     const steps = Math.ceil(duration / stepTime);
     const stepVal = Math.ceil(target / steps);
@@ -37,89 +36,48 @@ function CountUp({ target, suffix = '' }: { target: number; suffix?: string }) {
     return () => clearInterval(timer);
   }, [inView, target]);
 
-  return <span ref={ref}>{count}{suffix}</span>;
+  return (
+    <span ref={ref}>
+      {count}
+      {suffix}
+    </span>
+  );
+}
+
+function Reveal({
+  children,
+  delay = 0,
+  className = '',
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '-80px' });
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 30 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 const Home = () => {
   const { language } = useAppStore();
   const isEn = language === 'en';
 
-  /* Slider State */
-  const [currentSlide, setCurrentSlide] = useState(0);
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
-
-  /* FAQ Accordion State */
-  const [activeFaq, setActiveFaq] = useState<number | null>(0);
-
-  /* Products from API with fallback */
+  const [activeStage, setActiveStage] = useState(0);
+  const [activeCategory, setActiveCategory] = useState('all');
   const [products, setProducts] = useState<OldProduct[]>(oldProductsData);
 
-  /* Slider Definition according to old index.html */
-  const slides = [
-    {
-      id: 1,
-      type: 'video',
-      videoSrc: '/assets/img/slider1.mp4',
-      subTitle_en: 'Welcome To Kingdom Spices Herbs!',
-      subTitle_ar: 'مرحباً بكم في كينجدوم سبايسز هيربس!',
-      title_en: 'Pure Organic Herbs',
-      title_ar: 'أعشاب عضوية نقية',
-      desc_en:
-        'Discover the natural goodness of organic herbs with Kingdom Spices Herbs. Our collection is rich in aroma, taste, and health benefits, carefully grown in fertile soil under the sun.',
-      desc_ar:
-        'اكتشف الجودة الطبيعية للأعشاب العضوية مع كينجدوم سبايسز هيربس. تشكيلتنا غنية بالرائحة العطرة والنكهة والقيم الصحية، تُزرع بعناية في تربة خصبة تحت أشعة الشمس.'
-    },
-    {
-      id: 2,
-      type: 'image',
-      imageSrc: '/assets/img/slider2.jpg',
-      subTitle_en: 'Sustainable Agriculture',
-      subTitle_ar: 'زراعة مستدامة واعية',
-      title_en: 'Farming with Care',
-      title_ar: 'زراعة برعاية واعية',
-      desc_en:
-        "We believe farming is an art. That's why we empower local farmers with eco-friendly techniques that preserve nature while producing crops of exceptional quality.",
-      desc_ar:
-        'نؤمن بأن الزراعة فن ورسالة. لذلك ندعم المزارعين المحليين بأحدث التقنيات البيئية المستدامة التي تحمي الطبيعة وتنتج محاصيل استثنائية الجودة.'
-    },
-    {
-      id: 3,
-      type: 'image',
-      imageSrc: '/assets/img/slider3.jpg',
-      subTitle_en: 'International Distribution',
-      subTitle_ar: 'توزيع وتصدير دولي',
-      title_en: 'Global Export Leader',
-      title_ar: 'رائد التصدير العالمي',
-      desc_en:
-        'From our fields to your shelves — we export herbs worldwide with efficiency and trust. Our packaging solutions keep freshness intact until they reach you.',
-      desc_ar:
-        'من مزارعنا الخصبة إلى موانئ ورفوف العالم — نصدر الأعشاب بكفاءة وموثوقية عالية. حلول التغليف لدينا تحفظ النضارة والرائحة حتى تصل إليكم.'
-    },
-    {
-      id: 4,
-      type: 'image',
-      imageSrc: '/assets/img/slider4.jpeg',
-      subTitle_en: 'Sustainability',
-      subTitle_ar: 'الاستدامة وحماية البيئة',
-      title_en: 'For a Greener Future',
-      title_ar: 'لمستقبل أكثر اخضراراً',
-      desc_en:
-        'We care for Earth as much as we care for our products. Our planet-first philosophy means less waste, organic fertilizers, and sustainable farming practices that restore balance to nature.',
-      desc_ar:
-        'نهتم بالأرض كما نهتم بمنتجاتنا تماماً. فلسفتنا الصديقة للبيئة تعتمد على تقليل الهدر والأسمدة العضوية والممارسات المستدامة التي تعيد التوازن للطبيعة.'
-    }
-  ];
-
-  /* Autoplay Hero Slider */
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 7000);
-    return () => clearInterval(timer);
-  }, [slides.length]);
-
-  /* Fetch live products if available */
   useEffect(() => {
     let isMounted = true;
     (async () => {
@@ -138,772 +96,484 @@ const Home = () => {
     };
   }, []);
 
+  const craftStages = [
+    {
+      num: '01',
+      title_en: 'Nile Valley Cultivation',
+      title_ar: 'زراعة وادي النيل',
+      desc_en: 'Hand-harvested at peak essential oil maturity across audited Nile Delta & Fayoum farms.',
+      desc_ar: 'حصاد يدوي في ذروة نضج الزيوت العطرية في مزارع الدلتا والفيوم المعتمدة.',
+      image: '/images/about.jpg',
+    },
+    {
+      num: '02',
+      title_en: 'Optical Sortex & Steam',
+      title_ar: 'الفرز الضوئي والتعقيم',
+      desc_en: 'Laser color sorting, gravity separation, and natural steam sterilization with zero chemicals.',
+      desc_ar: 'فرز بصري بالليزر وفصل بالجاذبية وتعقيم طبيعي بالبخار بدون أي كيماويات.',
+      image: '/images/lab.jpg',
+    },
+    {
+      num: '03',
+      title_en: 'Lab COA & Global Dispatch',
+      title_ar: 'التحليل والشحن الدولي',
+      desc_en: 'Pre-shipment ISO 17025 lab testing, phytosanitary paperwork, and 48h sample dispatch.',
+      desc_ar: 'اختبارات مختبر ISO 17025 وشهادات الحجر الزراعي وإرسال العينات خلال 48 ساعة.',
+      image: '/assets/img/slider3.jpg',
+    },
+  ];
+
+  const filteredProducts =
+    activeCategory === 'all'
+      ? products.slice(0, 6)
+      : products
+        .filter((p: any) => {
+          const cat = (p.category_en || p.category?.name_en || '').toLowerCase();
+          const name = (p.name_en || p.name || '').toLowerCase();
+          if (activeCategory === 'herbs') return cat.includes('herb') || name.includes('basil') || name.includes('mint') || name.includes('hibiscus');
+          if (activeCategory === 'spices') return cat.includes('spice') || name.includes('thyme') || name.includes('cumin');
+          if (activeCategory === 'seeds') return cat.includes('seed') || name.includes('anise') || name.includes('seed') || name.includes('fennel');
+          return true;
+        })
+        .slice(0, 6);
+
   return (
     <Layout
       title={
         isEn
-          ? 'Kingdom Spices Herbs - Organic Herbs, Spices & Seeds Exporter'
-          : 'كينجدوم سبايسز هيربس - مُصدر الأعشاب والتوابل والبذور العضوية'
+          ? 'Falcon Herbs - Organic Herbs, Spices & Seeds Exporter'
+          : 'فالكون هيربس - مُصدر الأعشاب والتوابل والبذور العضوية'
       }
       description={
         isEn
-          ? 'Discover the natural goodness of organic herbs with Kingdom Spices Herbs. Carefully grown, processed, and exported worldwide.'
-          : 'اكتشف الجودة الطبيعية للأعشاب والبهارات العضوية مع كينجدوم سبايسز هيربس. زراعة وتجفيف وتصدير دولي معتمد.'
+          ? 'Discover organic herbs, spices, and seeds with Falcon Herbs. Sustainably grown, harvested, and exported worldwide.'
+          : 'اكتشف الأعشاب والبهارات والبذور العضوية مع فالكون هيربس. زراعة وتجفيف وتصدير دولي معتمد.'
       }
     >
       {/* ══════════════════════════════════════════════════════════
-          1. FUTURISTIC BOTANICALS HERO SECTION (Smart Tracking Style)
+          SECTION 1: ORIGINAL FUTURISTIC BOTANICALS HERO
       ══════════════════════════════════════════════════════════ */}
       <HeroFuturisticBotanicals />
 
       {/* ══════════════════════════════════════════════════════════
-          2. FEATURE AREA (Agriox .feature-area py-120)
+          SECTION 2: CREATIVE GLASSMORPHIC CAPABILITIES BENTO
       ══════════════════════════════════════════════════════════ */}
-      <section className="py-20 bg-white dark:bg-[#0d110d]">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            
-            {/* Feature 1 */}
-            <div className="p-8 rounded-2xl bg-white dark:bg-[#141913] border border-gray-100 dark:border-white/10 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 group">
-              <div className="w-16 h-16 rounded-2xl bg-[#E8F5E9] text-[#5B8C51] flex items-center justify-center mb-6 text-3xl group-hover:bg-[#5B8C51] group-hover:text-white transition-all duration-300">
-                <i className="flaticon-farmer"></i>
-              </div>
-              <h4 className="font-serif text-xl font-bold text-[#181818] dark:text-white mb-3">
-                {isEn ? 'Expert Farmers' : 'مزارعون خبراء'}
-              </h4>
-              <p className="text-sm text-[#757F95] dark:text-gray-300 leading-relaxed">
-                {isEn
-                  ? 'From boutique batches to industrial runs, we scale quality without compromise, ensuring consistent grade.'
-                  : 'من الدفعات المتخصصة إلى شحنات الحاويات الكبيرة، نضمن جودة فائقة وتصنيفاً قياسياً موحداً.'}
-              </p>
-            </div>
+      <section className={`relative py-20 lg:py-24 bg-[#f4f8f5] dark:bg-[#070b08] transition-colors ${isEn ? '' : 'rtl'}`}>
+        <div className="mx-auto max-w-[1260px] px-6 lg:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* Tile A (5 cols): Interactive 3-Stage Process Switcher */}
+            <Reveal className="lg:col-span-5 flex">
+              <div className="w-full rounded-[32px] bg-[#0f3822] dark:bg-[#0d1510] text-white p-7 sm:p-8 shadow-2xl border border-[#10b981]/25 dark:border-white/15 flex flex-col justify-between relative overflow-hidden">
+                <div className="pointer-events-none absolute -top-16 -end-16 w-48 h-48 rounded-full bg-[#10b981]/25 blur-3xl" />
 
-            {/* Feature 2 */}
-            <div className="p-8 rounded-2xl bg-white dark:bg-[#141913] border border-gray-100 dark:border-white/10 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 group">
-              <div className="w-16 h-16 rounded-2xl bg-[#E8F5E9] text-[#5B8C51] flex items-center justify-center mb-6 text-3xl group-hover:bg-[#5B8C51] group-hover:text-white transition-all duration-300">
-                <i className="flaticon-salad"></i>
-              </div>
-              <h4 className="font-serif text-xl font-bold text-[#181818] dark:text-white mb-3">
-                {isEn ? 'Healthy Food' : 'غذاء صحي نقي'}
-              </h4>
-              <p className="text-sm text-[#757F95] dark:text-gray-300 leading-relaxed">
-                {isEn
-                  ? 'We provide clear timelines and transparent processes, ensuring you always know when to expect your premium botanicals.'
-                  : 'أعشاب طبيعية نقية خالية من المواد الكيميائية والمبيدات، غنية بالنكهة والقيم الغذائية العالية.'}
-              </p>
-            </div>
+                <div>
+                  <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#34d399] mb-3">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#4ADE80] animate-pulse" />
+                    {isEn ? 'From Soil To Port' : 'من التربة إلى الميناء'}
+                  </span>
+                  <h2 className="font-headline-sm text-2xl sm:text-3xl font-extrabold text-white mb-5">
+                    {isEn ? '3-Stage Quality Craft' : 'رحلة الجودة في 3 مراحل'}
+                  </h2>
 
-            {/* Feature 3 (ACTIVE: Highlighted Agriox card) */}
-            <div className="p-8 rounded-2xl bg-[#5B8C51] text-white shadow-xl hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 group">
-              <div className="w-16 h-16 rounded-2xl bg-white text-[#5B8C51] flex items-center justify-center mb-6 text-3xl transition-all duration-300">
-                <i className="flaticon-high-quality"></i>
-              </div>
-              <h4 className="font-serif text-xl font-bold text-white mb-3">
-                {isEn ? 'Consistent Grade' : 'درجة جودة ثابتة'}
-              </h4>
-              <p className="text-sm text-white/90 leading-relaxed">
-                {isEn
-                  ? 'Our comprehensive documentation ensures compliance and traceability, making audits straightforward and hassle-free.'
-                  : 'توثيق شامل وفحوصات دورية معتمدة تضمن ثبات المواصفات القياسية وسهولة الفحص والتخليص الجمركي.'}
-              </p>
-            </div>
-
-            {/* Feature 4 */}
-            <div className="p-8 rounded-2xl bg-white dark:bg-[#141913] border border-gray-100 dark:border-white/10 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 group">
-              <div className="w-16 h-16 rounded-2xl bg-[#E8F5E9] text-[#5B8C51] flex items-center justify-center mb-6 text-3xl group-hover:bg-[#5B8C51] group-hover:text-white transition-all duration-300">
-                <i className="flaticon-ecologism"></i>
-              </div>
-              <h4 className="font-serif text-xl font-bold text-[#181818] dark:text-white mb-3">
-                {isEn ? 'Industry Oriented' : 'موجّه للصناعات الكبرى'}
-              </h4>
-              <p className="text-sm text-[#757F95] dark:text-gray-300 leading-relaxed">
-                {isEn
-                  ? 'We prioritize sustainability in our supply chain, providing transparent origin stories for all our premium botanicals.'
-                  : 'نلبي احتياجات مصانع الأغذية والأدوية ومستحضرات التجميل بمرونة توريد وأعلى معايير الاستدامة.'}
-              </p>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════════════════════
-          3. ABOUT US AREA (Agriox .about-area pb-120)
-      ══════════════════════════════════════════════════════════ */}
-      <section className="py-20 bg-white dark:bg-[#0d110d] overflow-hidden">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
-            {/* Left 3-Image Collage */}
-            <div className="lg:col-span-6 relative">
-              <div className="grid grid-cols-12 gap-4">
-                <div className="col-span-6">
-                  <img
-                    src="/assets/img/about/01.jpg"
-                    alt="About 1"
-                    className="w-full h-full min-h-[320px] object-cover rounded-2xl shadow-lg"
-                  />
-                </div>
-                <div className="col-span-6 flex flex-col gap-4">
-                  <img
-                    src="/assets/img/about/02.jpg"
-                    alt="About 2"
-                    className="w-full h-[180px] object-cover rounded-2xl shadow-lg"
-                  />
-                  <img
-                    src="/assets/img/about/03.jpg"
-                    alt="About 3"
-                    className="w-full h-[180px] object-cover rounded-2xl shadow-lg"
-                  />
-                </div>
-              </div>
-
-              {/* 25 Years Of Experience Badge */}
-              <div className={`absolute -bottom-6 ${isEn ? 'right-6' : 'left-6'} bg-[#5B8C51] text-white p-5 rounded-2xl shadow-2xl flex items-center gap-4 border-4 border-white dark:border-[#141913]`}>
-                <span className="font-serif text-4xl sm:text-5xl font-extrabold text-[#d6b161]">25</span>
-                <div className="font-serif text-sm font-bold uppercase tracking-wider leading-snug">
-                  {isEn ? <>Years Of <br /> Experience</> : <>عاماً من <br /> الخبرة الزراعية</>}
-                </div>
-              </div>
-            </div>
-
-            {/* Right Content */}
-            <div className={`lg:col-span-6 space-y-6 ${isEn ? 'text-left' : 'text-right rtl'}`}>
-              <div className="site-heading mb-3">
-                <span className="site-title-tagline">{isEn ? 'About Us' : 'من نحن'}</span>
-                <h2 className="site-title text-3xl sm:text-4xl font-bold mt-2 text-[#0F4229] dark:text-white">
-                  {isEn ? 'At Kingdom Spices Herbs,' : 'في كينجدوم سبايسز هيربس،'}
-                </h2>
-              </div>
-
-              <p className="text-base text-[#757F95] dark:text-gray-300 leading-relaxed">
-                {isEn
-                  ? 'Bringing Nature’s Best To The World we are dedicated to exporting premium medicinal herbs, spices, legumes, and seeds. With years of experience in sustainable agriculture, we combine tradition and innovation to deliver products trusted by customers worldwide.'
-                  : 'نقدم أفضل ما تجود به الطبيعة للعالم؛ نختص في تصدير الأعشاب الطبية والبهارات والبقوليات والبذور الفاخرة. بفضل سنوات طويلة من الخبرة في الزراعة المستدامة، ندمج الأصالة بالتقنيات الحديثة لنيل ثقة شركائنا حول العالم.'}
-              </p>
-
-              {/* Icon List Items */}
-              <div className="space-y-4 pt-2">
-                <div className="flex items-start gap-4 p-4 rounded-xl bg-gray-50 dark:bg-[#141913] border border-gray-100 dark:border-white/5">
-                  <div className="w-12 h-12 rounded-xl bg-[#5B8C51] text-white flex items-center justify-center text-2xl shrink-0">
-                    <i className="flaticon-shovel"></i>
-                  </div>
-                  <div>
-                    <h4 className="font-serif text-lg font-bold text-[#181818] dark:text-white mb-1">
-                      {isEn ? 'Agriculture Leader' : 'رائد زراعي معتمد'}
-                    </h4>
-                    <p className="text-xs sm:text-sm text-[#757F95] dark:text-gray-300 leading-relaxed">
-                      {isEn
-                        ? 'From local farms to global markets, Kingdom Spices Herbs stands as a leader in organic farming, eco-friendly cultivation, and international export.'
-                        : 'من مزارعنا الخصبة إلى الأسواق العالمية، نقود زراعة وتصدير الأعشاب الطبيعية والبهارات بأعلى المعايير.'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4 p-4 rounded-xl bg-gray-50 dark:bg-[#141913] border border-gray-100 dark:border-white/5">
-                  <div className="w-12 h-12 rounded-xl bg-[#5B8C51] text-white flex items-center justify-center text-2xl shrink-0">
-                    <i className="flaticon-sapling"></i>
-                  </div>
-                  <div>
-                    <h4 className="font-serif text-lg font-bold text-[#181818] dark:text-white mb-1">
-                      {isEn ? 'Quality & Trust' : 'جودة وموثوقية عالية'}
-                    </h4>
-                    <p className="text-xs sm:text-sm text-[#757F95] dark:text-gray-300 leading-relaxed">
-                      {isEn
-                        ? 'Every product goes through strict quality checks and certifications to guarantee freshness, authenticity, and safety.'
-                        : 'يخضع كل منتج لفحوصات جودة دقيقة وشهادات اعتماد تضمن النضارة والأصالة والسلامة الغذائية.'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <Link
-                  href="/about"
-                  className="theme-btn"
-                >
-                  <span>{isEn ? 'Discover More' : 'اكتشف المزيد'}</span>
-                  <i className={`far fa-arrow-right text-xs ${isEn ? '' : 'rotate-180'}`}></i>
-                </Link>
-              </div>
-
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════════════════════
-          4. SERVICES AREA (Agriox .service-area bg py-120)
-      ══════════════════════════════════════════════════════════ */}
-      <section className="py-24 bg-[#E8F5E9] dark:bg-[#111912] transition-colors">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-          
-          {/* Section Heading */}
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="site-title-tagline">{isEn ? 'Services' : 'خدماتنا'}</span>
-            <h2 className="site-title text-3xl sm:text-4xl font-bold mt-1 text-[#0F4229] dark:text-white">
-              {isEn ? 'What We Offer' : 'ماذا نقدم لعملائنا'}
-            </h2>
-            <div className="heading-divider"></div>
-            <p className="text-sm sm:text-base text-[#757F95] dark:text-gray-300 leading-relaxed">
-              {isEn
-                ? 'At Kingdom Spices Herbs, we provide high-quality herbs, spices, legumes, and seeds — cultivated naturally, processed with care, and exported worldwide.'
-                : 'في كينجدوم سبايسز هيربس، نقدم أعشاباً وبقوليات وتوابل وبذوراً عالية الجودة — مزروعة طبيعياً ومعالجة بعناية ومصدرة لكافة الموانئ.'}
-            </p>
-          </div>
-
-          {/* 4 Main Services Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {oldServicesData.slice(0, 4).map((service) => (
-              <div
-                key={service.id}
-                className="rounded-2xl bg-white dark:bg-[#141913] overflow-hidden shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 group flex flex-col"
-              >
-                {/* Image */}
-                <div className="relative h-48 overflow-hidden">
-                  <img
-                    src={service.image}
-                    alt={isEn ? service.title : service.title_ar}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
-                </div>
-
-                {/* Content */}
-                <div className="p-6 relative flex flex-col flex-grow">
-                  {/* Floating Icon */}
-                  <div className="w-14 h-14 rounded-2xl bg-[#5B8C51] text-white flex items-center justify-center text-2xl shadow-md -mt-12 mb-4 group-hover:bg-[#0F4229] transition-colors relative z-10">
-                    <i className={service.iconClass}></i>
+                  <div className="flex items-center gap-2 mb-6">
+                    {craftStages.map((s, idx) => (
+                      <button
+                        key={s.num}
+                        onClick={() => setActiveStage(idx)}
+                        className={`px-4 py-1.5 rounded-full text-xs font-extrabold transition-all ${activeStage === idx
+                            ? 'bg-[#10b981] text-white shadow-md'
+                            : 'bg-white/10 text-white/70 hover:bg-white/20'
+                          }`}
+                      >
+                        {s.num}
+                      </button>
+                    ))}
                   </div>
 
-                  <h3 className="font-serif text-xl font-bold text-[#181818] dark:text-white mb-2">
-                    {isEn ? service.title : service.title_ar}
-                  </h3>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={craftStages[activeStage].num}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.25 }}
+                      className="space-y-3"
+                    >
+                      <h3 className="text-lg font-bold text-[#34d399]">
+                        {isEn ? craftStages[activeStage].title_en : craftStages[activeStage].title_ar}
+                      </h3>
+                      <p className="text-sm text-[#B8CBBF] leading-relaxed">
+                        {isEn ? craftStages[activeStage].desc_en : craftStages[activeStage].desc_ar}
+                      </p>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
 
-                  <p className="text-sm text-[#757F95] dark:text-gray-300 leading-relaxed mb-4 flex-grow">
-                    {isEn ? service.description : service.description_ar}
-                  </p>
-
+                <div className="mt-6 pt-5 border-t border-white/10 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={craftStages[activeStage].image}
+                      alt="Stage Preview"
+                      className="w-12 h-12 rounded-xl object-cover border border-white/20"
+                    />
+                    <span className="text-xs font-bold text-white/80">
+                      {isEn ? 'ISO 17025 Audited' : 'تدقيق ISO 17025'}
+                    </span>
+                  </div>
                   <Link
                     href="/service"
-                    className="inline-flex items-center gap-2 text-sm font-bold text-[#5B8C51] hover:text-[#0F4229] transition-colors pt-2 border-t border-gray-100 dark:border-white/5"
+                    className="text-xs font-extrabold uppercase tracking-wider text-[#34d399] hover:text-white transition-colors inline-flex items-center gap-1"
                   >
-                    <span>{isEn ? 'Learn More' : 'اقرأ المزيد'}</span>
-                    <i className={`far fa-arrow-right text-xs ${isEn ? '' : 'rotate-180'}`}></i>
+                    <span>{isEn ? 'Process' : 'العمليات'}</span>
+                    <FiArrowRight className={`w-3.5 h-3.5 ${isEn ? '' : 'rotate-180'}`} />
                   </Link>
                 </div>
               </div>
-            ))}
-          </div>
+            </Reveal>
 
-          <div className="text-center mt-12">
-            <Link
-              href="/service"
-              className="theme-btn"
-            >
-              <span>{isEn ? 'View All Services' : 'عرض كافة الخدمات'}</span>
-              <i className={`far fa-arrow-right text-xs ${isEn ? '' : 'rotate-180'}`}></i>
-            </Link>
-          </div>
-
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════════════════════
-          5. FEATURED PRODUCTS (Agriox .case-area py-120)
-      ══════════════════════════════════════════════════════════ */}
-      <section className="py-24 bg-white dark:bg-[#0d110d]">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-          
-          {/* Header */}
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="site-title-tagline">{isEn ? 'Products' : 'منتجاتنا'}</span>
-            <h2 className="site-title text-3xl sm:text-4xl font-bold mt-1 text-[#0F4229] dark:text-white">
-              {isEn ? 'Our Featured Products' : 'منتجاتنا المميزة'}
-            </h2>
-            <div className="heading-divider"></div>
-            <p className="text-sm sm:text-base text-[#757F95] dark:text-gray-300 leading-relaxed">
-              {isEn
-                ? 'At Kingdom Spices Herbs, we proudly offer a wide range of premium quality herbs, spices, legumes, and seeds. Each product is carefully cultivated, naturally processed, and selected for export.'
-                : 'في كينجدوم سبايسز هيربس، نفخر بتقديم تشكيلة واسعة من الأعشاب والبهارات والبذور والبقوليات العضوية المختارة بعناية فائقة لتلبية طلبات التصدير.'}
-            </p>
-          </div>
-
-          {/* Products Grid */}
-          <div className="products-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {products.slice(0, 6).map((product) => (
-              <div
-                key={product._id}
-                className="group rounded-2xl bg-white dark:bg-[#141913] border border-gray-100 dark:border-white/10 overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col"
-              >
-                {/* Image Box */}
-                <div className="relative h-64 overflow-hidden bg-gray-50 dark:bg-black/20">
+            {/* Tile B (4 cols): Glassmorphic Heritage Story Card */}
+            <Reveal delay={0.1} className="lg:col-span-4 flex">
+              <div className="w-full rounded-[32px] glass-luxury p-4 flex flex-col justify-between group">
+                <div className="relative aspect-[16/10] rounded-[22px] overflow-hidden bg-[#070b08]">
                   <img
-                    src={product.image}
-                    alt={product.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    src="/images/about.jpg"
+                    alt="Falcon Herbs Heritage"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
-                  
-                  {/* Zoom Lightbox Trigger */}
-                  <button
-                    onClick={() => setPreviewImage(product.image)}
-                    aria-label={`Preview ${product.name}`}
-                    className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 hover:bg-[#5B8C51] text-[#0F4229] hover:text-white flex items-center justify-center transition-all duration-300 shadow-md opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100"
-                  >
-                    <FiPlus className="w-5 h-5" />
-                  </button>
-
-                  <div className="absolute bottom-4 left-4">
-                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#5B8C51] text-white shadow-sm">
-                      {product.category?.name || 'Herbs'}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#143A22]/80 via-transparent to-transparent" />
+                  <div className="absolute bottom-3 start-3 end-3 flex items-center justify-between text-white">
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-[#34d399]">
+                      {isEn ? '25+ Years Heritage' : '+25 عاماً من الخبرة'}
+                    </span>
+                    <span className="text-[11px] font-bold bg-white/15 backdrop-blur-md px-2.5 py-1 rounded-full">
+                      99.8% {isEn ? 'Pure' : 'نقاء'}
                     </span>
                   </div>
                 </div>
 
-                {/* Content Box */}
-                <div className="p-6 flex flex-col flex-grow justify-between">
+                <div className="p-3 pt-4 flex flex-col flex-1 justify-between">
                   <div>
-                    <h4 className="font-serif text-xl font-bold text-[#181818] dark:text-white mb-2 group-hover:text-[#5B8C51] transition-colors">
-                      <Link href={`/products/${product._id}`}>
-                        {isEn ? product.name_en || product.name : product.name_ar || product.name}
-                      </Link>
-                    </h4>
-                    <p className="text-sm text-[#757F95] dark:text-gray-300 line-clamp-2 leading-relaxed mb-4">
-                      {isEn ? product.description_en || product.description : product.description_ar || product.description}
+                    <h3 className="font-headline-sm text-xl font-bold text-[#0f2419] dark:text-white mb-2">
+                      {isEn ? 'Falcon Herbs Egypt' : 'فالكون هيربس مصر'}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#4a6355] dark:text-neutral-300 leading-relaxed">
+                      {isEn
+                        ? 'Connecting Egyptian organic growers with global tea, spice, and wellness brands via transparent COA documentation.'
+                        : 'نربط المزارع العضوية المصرية بكبرى شركات الشاي والتوابل العالمية مع توثيق مخبري شفاف.'}
                     </p>
                   </div>
-
-                  <div className="pt-3 border-t border-gray-100 dark:border-white/5 flex items-center justify-between">
-                    <Link
-                      href={`/products/${product._id}`}
-                      className="text-sm font-bold text-[#5B8C51] hover:text-[#0F4229] transition-colors flex items-center gap-2"
-                    >
-                      <span>{isEn ? 'View Details' : 'عرض التفاصيل'}</span>
-                      <i className={`far fa-arrow-right text-xs ${isEn ? '' : 'rotate-180'}`}></i>
-                    </Link>
-
-                    <Link
-                      href={`/products/${product._id}`}
-                      className="w-8 h-8 rounded-full bg-[#E8F5E9] text-[#5B8C51] hover:bg-[#5B8C51] hover:text-white flex items-center justify-center transition-colors text-xs"
-                      aria-label="Details"
-                    >
-                      <i className="far fa-arrow-right"></i>
-                    </Link>
-                  </div>
+                  <Link
+                    href="/about"
+                    className="mt-4 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#059669] dark:text-[#34d399] hover:text-[#0f3822] dark:hover:text-white transition-colors"
+                  >
+                    <span>{isEn ? 'Discover Our Story' : 'اكتشف قصتنا'}</span>
+                    <FiArrowRight className={`w-3.5 h-3.5 ${isEn ? '' : 'rotate-180'}`} />
+                  </Link>
                 </div>
               </div>
-            ))}
+            </Reveal>
+
+            {/* Tile C (3 cols): Emerald Dispatch & Impact Card */}
+            <Reveal delay={0.2} className="lg:col-span-3 flex">
+              <div className="w-full rounded-[32px] bg-gradient-to-br from-[#5B8C51] to-[#10b981] text-white p-7 shadow-xl flex flex-col justify-between relative overflow-hidden">
+                <div className="pointer-events-none absolute -bottom-10 -start-10 w-36 h-36 rounded-full bg-white/15 blur-2xl" />
+                <div className="space-y-6 relative z-10">
+                  <div>
+                    <div className="font-headline-lg text-4xl font-extrabold">
+                      <CountUp target={1500} suffix="+" />
+                    </div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-white/80 mt-1">
+                      {isEn ? 'Containers Shipped' : 'شحنة تصديرية مكتملة'}
+                    </div>
+                  </div>
+                  <div className="h-px bg-white/20" />
+                  <div>
+                    <div className="font-headline-lg text-4xl font-extrabold">
+                      <CountUp target={50} suffix="+" />
+                    </div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-white/80 mt-1">
+                      {isEn ? 'Export Destinations' : 'دولة حول العالم'}
+                    </div>
+                  </div>
+                  <div className="h-px bg-white/20" />
+                  <div className="text-xs font-medium text-white/90 leading-relaxed">
+                    {isEn
+                      ? 'Direct air-courier sample dispatch within 48 hours.'
+                      : 'إرسال عينات الشحن الجوي المباشر خلال 48 ساعة.'}
+                  </div>
+                </div>
+
+                <Link
+                  href="/contact"
+                  className="mt-6 relative z-10 w-full inline-flex items-center justify-center gap-2 rounded-full bg-white text-[#070b08] hover:bg-[#d1fae5] py-3 px-4 text-xs font-extrabold uppercase tracking-wider transition shadow-md"
+                >
+                  <span>{isEn ? 'Request Sample' : 'اطلب عينة'}</span>
+                  <FiArrowRight className={`w-3.5 h-3.5 ${isEn ? '' : 'rotate-180'}`} />
+                </Link>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          SECTION 3: CURATED BOTANICAL SHOWCASE (PRODUCTS)
+      ══════════════════════════════════════════════════════════ */}
+      <section className={`w-full py-20 lg:py-28 bg-[#e8f1eb]/75 dark:bg-[#0a100c] border-y border-[#5B8C51]/15 dark:border-white/10 transition-colors ${isEn ? '' : 'rtl'}`}>
+        <div className="max-w-[1260px] mx-auto px-6 lg:px-12">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+            <div>
+              <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#059669] dark:text-[#34d399] block mb-2">
+                {isEn ? 'Export Portfolio' : 'تشكيلة التصدير'}
+              </span>
+              <h2 className="font-headline-lg text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0f2419] dark:text-white tracking-tight">
+                {isEn ? 'Curated Botanicals' : 'أجود المحاصيل المصرية'}
+              </h2>
+            </div>
+
+            <div className="inline-flex items-center gap-2 flex-wrap p-1.5 rounded-full glass-luxury shadow-sm self-start lg:self-auto">
+              {[
+                { id: 'all', label_en: 'All', label_ar: 'الكل' },
+                { id: 'herbs', label_en: 'Herbs', label_ar: 'أعشاب' },
+                { id: 'spices', label_en: 'Spices', label_ar: 'توابل' },
+                { id: 'seeds', label_en: 'Seeds', label_ar: 'بذور' },
+              ].map((cat) => (
+                <button
+                  key={cat.id}
+                  onClick={() => setActiveCategory(cat.id)}
+                  className={`px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 ${activeCategory === cat.id
+                      ? 'bg-[#10b981] text-white shadow-md'
+                      : 'text-[#4a6355] dark:text-neutral-300 hover:text-[#059669] dark:hover:text-[#34d399]'
+                    }`}
+                >
+                  {isEn ? cat.label_en : cat.label_ar}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* View All Products CTA */}
+          <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+            <AnimatePresence>
+              {filteredProducts.map((prod: any, idx) => {
+                const prodId = prod._id || prod.id || idx;
+                const prodName = isEn ? prod.name_en || prod.name : prod.name_ar || prod.name || prod.name_en;
+                const prodCat = isEn ? prod.category_en || prod.category?.name_en || 'Botanical' : prod.category_ar || prod.category?.name_ar || 'أعشاب';
+                const prodImg = prod.image || '/images/product/BASIL.jpg';
+                const prodDesc = isEn ? prod.description_en || prod.short_description_en || '' : prod.description_ar || prod.short_description_ar || '';
+
+                return (
+                  <motion.div
+                    key={prodId}
+                    layout
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.35 }}
+                    className="glass-luxury group rounded-[28px] overflow-hidden hover:border-[#34d399]/50 hover:-translate-y-1.5 transition-all duration-300 flex flex-col p-3.5"
+                  >
+                    <div className="relative aspect-[4/3] rounded-[20px] overflow-hidden bg-[#e8f1eb] dark:bg-[#0d1510]">
+                      <img
+                        src={prodImg}
+                        alt={prodName}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      />
+                      <button
+                        onClick={() => setPreviewImage(prodImg)}
+                        className="absolute top-3 end-3 w-9 h-9 rounded-full bg-[#070b08]/75 hover:bg-[#10b981] text-white backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all"
+                        title={isEn ? 'View Image' : 'تكبير الصورة'}
+                      >
+                        <FiGlobe className="w-4 h-4" />
+                      </button>
+                      <span className="absolute top-3 start-3 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#10b981] text-white shadow-sm">
+                        {prodCat}
+                      </span>
+                    </div>
+
+                    <div className="pt-5 px-2 pb-1 flex flex-col flex-1 justify-between">
+                      <div>
+                        <h3 className="font-headline-sm text-lg font-bold text-[#0f2419] dark:text-white mb-1.5 group-hover:text-[#059669] dark:group-hover:text-[#34d399] transition-colors">
+                          <Link href={`/products/${prodId}`}>{prodName}</Link>
+                        </h3>
+                        {prodDesc && (
+                          <p className="text-xs sm:text-sm text-[#4a6355] dark:text-neutral-300 line-clamp-2 leading-relaxed mb-5">
+                            {prodDesc}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="pt-3.5 border-t border-black/10 dark:border-white/10 flex items-center justify-between">
+                        <Link
+                          href={`/products/${prodId}`}
+                          className="text-[#059669] dark:text-[#34d399] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 hover:text-[#0f3822] dark:hover:text-white transition-colors"
+                        >
+                          <span>{isEn ? 'View Details' : 'تفاصيل المنتج'}</span>
+                          <FiArrowRight className={`w-3.5 h-3.5 ${isEn ? '' : 'rotate-180'}`} />
+                        </Link>
+                        <Link
+                          href="/contact"
+                          className="px-4 py-1.5 rounded-full bg-[#10b981]/15 hover:bg-[#10b981] text-[#059669] dark:text-[#34d399] hover:text-white text-xs font-extrabold transition-all"
+                        >
+                          {isEn ? 'Inquire' : 'طلب تسعير'}
+                        </Link>
+                      </div>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </motion.div>
+
           <div className="text-center mt-12">
             <Link
               href="/products"
-              className="theme-btn"
+              className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-[#5B8C51] to-[#10b981] hover:brightness-110 text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-lg hover:-translate-y-0.5"
             >
-              <span>{isEn ? 'View All Products' : 'مشاهدة جميع المنتجات'}</span>
-              <i className={`far fa-arrow-right text-xs ${isEn ? '' : 'rotate-180'}`}></i>
+              <span>{isEn ? 'View All Botanicals' : 'تصفح جميع المنتجات'}</span>
+              <FiArrowRight className={`w-4 h-4 ${isEn ? '' : 'rotate-180'}`} />
             </Link>
           </div>
-
         </div>
       </section>
 
       {/* ══════════════════════════════════════════════════════════
-          6. COUNTER AREA (Agriox .counter-area pt-50 pb-50)
+          SECTION 4: INTERACTIVE HARVEST FILM & QUALITY ATELIER
       ══════════════════════════════════════════════════════════ */}
-      <section className="py-16 bg-[#5B8C51] text-white">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-            
-            {/* Box 1 */}
-            <div className="flex items-center gap-4 justify-center sm:justify-start">
-              <div className="w-16 h-16 rounded-2xl bg-white/15 text-white flex items-center justify-center text-3xl shrink-0">
-                <i className="flaticon-gardening-1"></i>
-              </div>
-              <div>
-                <div className="font-serif text-3xl sm:text-4xl font-extrabold text-white">
-                  <CountUp target={1500} suffix="+" />
-                </div>
-                <h6 className="text-xs sm:text-sm font-semibold text-white/90 uppercase tracking-wider mt-1">
-                  {isEn ? 'Delivered Projects' : 'مشروع تم تسليمه'}
-                </h6>
-              </div>
-            </div>
-
-            {/* Box 2 */}
-            <div className="flex items-center gap-4 justify-center sm:justify-start">
-              <div className="w-16 h-16 rounded-2xl bg-white/15 text-white flex items-center justify-center text-3xl shrink-0">
-                <i className="flaticon-service"></i>
-              </div>
-              <div>
-                <div className="font-serif text-3xl sm:text-4xl font-extrabold text-white">
-                  <CountUp target={250} suffix="+" />
-                </div>
-                <h6 className="text-xs sm:text-sm font-semibold text-white/90 uppercase tracking-wider mt-1">
-                  {isEn ? 'Global Clients' : 'عميل دولي راضٍ'}
-                </h6>
-              </div>
-            </div>
-
-            {/* Box 3 */}
-            <div className="flex items-center gap-4 justify-center sm:justify-start">
-              <div className="w-16 h-16 rounded-2xl bg-white/15 text-white flex items-center justify-center text-3xl shrink-0">
-                <i className="flaticon-farmer"></i>
-              </div>
-              <div>
-                <div className="font-serif text-3xl sm:text-4xl font-extrabold text-white">
-                  <CountUp target={120} suffix="+" />
-                </div>
-                <h6 className="text-xs sm:text-sm font-semibold text-white/90 uppercase tracking-wider mt-1">
-                  {isEn ? 'Partner Farmers' : 'مزارع شريك'}
-                </h6>
-              </div>
-            </div>
-
-            {/* Box 4 */}
-            <div className="flex items-center gap-4 justify-center sm:justify-start">
-              <div className="w-16 h-16 rounded-2xl bg-white/15 text-white flex items-center justify-center text-3xl shrink-0">
-                <i className="flaticon-medal"></i>
-              </div>
-              <div>
-                <div className="font-serif text-3xl sm:text-4xl font-extrabold text-white">
-                  <CountUp target={50} suffix="+" />
-                </div>
-                <h6 className="text-xs sm:text-sm font-semibold text-white/90 uppercase tracking-wider mt-1">
-                  {isEn ? 'Win Awards' : 'جوائز واعتمادات'}
-                </h6>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════════════════════
-          7. FAQ AREA (Agriox .faq-area py-120)
-      ══════════════════════════════════════════════════════════ */}
-      <section className="py-24 bg-white dark:bg-[#0d110d]">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            
-            {/* Left FAQ Info */}
-            <div className={`lg:col-span-5 space-y-6 ${isEn ? 'text-left' : 'text-right rtl'}`}>
-              <div className="site-heading mb-3">
-                <span className="site-title-tagline">{isEn ? "FAQ's" : 'الأسئلة الشائعة'}</span>
-                <h2 className="site-title text-3xl sm:text-4xl font-bold mt-2 text-[#0F4229] dark:text-white">
-                  {isEn ? 'General Frequently Asked Questions' : 'أبرز الأسئلة المتداولة عن التصدير'}
-                </h2>
-              </div>
-
-              <p className="text-base text-[#757F95] dark:text-gray-300 leading-relaxed">
-                {isEn
-                  ? 'At Kingdom Spices Herbs, we value transparency and customer satisfaction. Here are answers to some of the most common questions about our herbs, spices, and services.'
-                  : 'في كينجدوم سبايسز هيربس، نضع الشفافية ورضا العملاء في قمة أولوياتنا. إليكم إجابات وافية عن أهم الاستفسارات حول التوريد والشحن والمواصفات.'}
-              </p>
-
-              <p className="text-sm text-[#757F95] dark:text-gray-300">
-                {isEn
-                  ? 'If you don’t find your answer here, feel free to contact our support team — we’re happy to help!'
-                  : 'إذا لم تجد إجابة لسؤالك هنا، تواصل مباشرة مع فريق التصدير وسنسعد بخدمتك فوراً!'}
-              </p>
-
-              <div className="pt-2">
-                <Link
-                  href="/contact"
-                  className="theme-btn"
-                >
-                  <span>{isEn ? 'Ask Your Question' : 'اطرح سؤالك الآن'}</span>
-                  <i className={`far fa-arrow-right text-xs ${isEn ? '' : 'rotate-180'}`}></i>
-                </Link>
-              </div>
-            </div>
-
-            {/* Right Accordion List */}
-            <div className="lg:col-span-7 space-y-4">
-              {oldFaqData.slice(0, 5).map((faq, index) => {
-                const isOpen = activeFaq === index;
-                return (
-                  <div
-                    key={index}
-                    className="border border-gray-200 dark:border-white/10 rounded-2xl overflow-hidden bg-white dark:bg-[#141913] shadow-sm"
-                  >
+      <section className={`w-full py-20 lg:py-28 bg-[#f4f8f5] dark:bg-[#070b08] transition-colors ${isEn ? '' : 'rtl'}`}>
+        <div className="max-w-[1260px] mx-auto px-6 lg:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <Reveal className="lg:col-span-6">
+              <div className="rounded-[32px] glass-luxury p-3 shadow-2xl">
+                <div className="relative aspect-[16/11] rounded-[24px] overflow-hidden bg-[#070b08] group">
+                  <img
+                    src="/images/lab.jpg"
+                    alt={isEn ? 'Quality & Processing Lab' : 'مختبر الجودة والمعالجة'}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 bg-[#070b08]/45 flex items-center justify-center">
                     <button
-                      onClick={() => setActiveFaq(isOpen ? null : index)}
-                      className={`w-full p-5 text-left rtl:text-right flex items-center justify-between gap-4 font-serif text-base sm:text-lg font-bold transition-colors ${
-                        isOpen
-                          ? 'bg-[#E8F5E9] dark:bg-[#18281b] text-[#5B8C51]'
-                          : 'text-[#181818] dark:text-white hover:text-[#5B8C51]'
-                      }`}
+                      onClick={() => setIsVideoModalOpen(true)}
+                      className="relative w-20 h-20 rounded-full bg-[#10b981] hover:bg-white text-white hover:text-[#143A22] flex items-center justify-center shadow-2xl transition-all hover:scale-110"
+                      aria-label="Play Harvest Film"
                     >
-                      <span className="flex items-center gap-3">
-                        <i className="far fa-question text-[#5B8C51]"></i>
-                        <span>{isEn ? faq.question : faq.question_ar}</span>
-                      </span>
-                      <i
-                        className={`far fa-chevron-down text-sm transition-transform duration-300 ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
-                      ></i>
+                      <span className="absolute inset-0 rounded-full bg-[#10b981] animate-ping opacity-30" />
+                      <FiPlay className="w-7 h-7 fill-current ml-1" />
                     </button>
-
-                    <AnimatePresence>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.3 }}
-                          className="px-6 py-5 text-sm sm:text-base text-[#757F95] dark:text-gray-300 leading-relaxed border-t border-gray-100 dark:border-white/5"
-                        >
-                          {isEn ? faq.answer : faq.answer_ar}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
                   </div>
+                  <div className="absolute bottom-4 start-4 end-4 rounded-2xl bg-white/90 dark:bg-[#070b08]/90 backdrop-blur-xl px-4 py-3 flex items-center justify-between border border-white/60 dark:border-white/15">
+                    <span className="text-xs font-extrabold text-[#0f2419] dark:text-white uppercase tracking-wider">
+                      ISO 22000 · HACCP · EU Organic
+                    </span>
+                    <Link
+                      href="/certificates"
+                      className="text-xs font-extrabold text-[#059669] dark:text-[#34d399] hover:underline"
+                    >
+                      {isEn ? 'Certificates →' : 'الشهادات ←'}
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+
+            <div className="lg:col-span-6 space-y-5">
+              <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#059669] dark:text-[#34d399] block">
+                {isEn ? 'Export Excellence' : 'التميز في التصدير'}
+              </span>
+              <h2 className="font-headline-lg text-3xl sm:text-4xl font-extrabold text-[#0f2419] dark:text-white leading-tight">
+                {isEn ? 'Zero-Compromise Botanical Purity' : 'نقاء نباتي بدون أي تنازلات'}
+              </h2>
+
+              {[
+                {
+                  icon: FaCertificate,
+                  title: isEn ? 'Zero-Chemical Steam Sterilization' : 'تعقيم بالبخار خالٍ من الكيماويات',
+                  desc: isEn
+                    ? 'Meets strict European microbiological limits while preserving volatile oils.'
+                    : 'يطابق المعايير الأوروبية الصارمة مع الحفاظ الكامل على الزيوت العطرية.',
+                },
+                {
+                  icon: FaLeaf,
+                  title: isEn ? 'Full Farm-to-Container Traceability' : 'تتبع كامل من المزرعة للحاوية',
+                  desc: isEn
+                    ? 'Every lot ships with COA, EUR.1, Phytosanitary, and Origin certificates.'
+                    : 'تُشحن كل دفعة مع شهادات التحليل والمنشأ والحجر الزراعي.',
+                },
+                {
+                  icon: FaHeadset,
+                  title: isEn ? 'Custom Cuts & Private-Label Packing' : 'تقطيع مخصص وتعبئة خاصة',
+                  desc: isEn
+                    ? 'Whole leaves, TBC tea-cut, crushed, or fine powder in bulk sacks or retail packs.'
+                    : 'أوراق كاملة، قص شاي، مجروش، أو بودرة في عبوات جملة أو تجزئة.',
+                },
+              ].map((item, i) => {
+                const Icon = item.icon;
+                return (
+                  <Reveal key={i} delay={i * 0.08}>
+                    <div className="glass-luxury p-5 rounded-[24px] flex items-start gap-4 hover:-translate-y-1 transition-transform">
+                      <div className="w-12 h-12 rounded-2xl bg-[#10b981]/15 text-[#059669] dark:text-[#34d399] flex items-center justify-center shrink-0">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="font-headline-sm text-lg font-bold text-[#0f2419] dark:text-white">
+                          {item.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-[#4a6355] dark:text-neutral-300 mt-1 leading-relaxed">
+                          {item.desc}
+                        </p>
+                      </div>
+                    </div>
+                  </Reveal>
                 );
               })}
             </div>
-
           </div>
         </div>
       </section>
 
-      {/* ══════════════════════════════════════════════════════════
-          8. CHOOSE AREA (Agriox .choose-area)
-      ══════════════════════════════════════════════════════════ */}
-      <section className="py-24 bg-[#0F4229] text-white relative overflow-hidden">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
-            {/* Left Content */}
-            <div className={`lg:col-span-7 space-y-6 ${isEn ? 'text-left' : 'text-right rtl'}`}>
-              <div className="site-heading mb-3">
-                <span className="text-[#d6b161] font-bold text-sm tracking-widest uppercase block mb-1">
-                  {isEn ? 'Why Choose Us' : 'لماذا تختارنا'}
-                </span>
-                <h2 className="font-serif text-3xl sm:text-4xl font-bold text-white">
-                  {isEn
-                    ? 'Trusted Source for Premium Organic Herbs & Spices'
-                    : 'المصدر الموثوق للأعشاب والبهارات العضوية الفاخرة'}
-                </h2>
-              </div>
-
-              <p className="text-gray-300 text-base leading-relaxed">
-                {isEn
-                  ? 'At Kingdom Spices Herbs, we are dedicated to providing the finest quality herbs and spices. With years of experience, sustainable farming practices, and a global export network, we ensure excellence from our farms to your table.'
-                  : 'نكرس جهودنا لتقديم أجود أنواع الأعشاب والتوابل. بفضل عقود من الخبرة والممارسات الزراعية المستدامة وشبكة الشحن الدولية، نضمن التميز من مزارعنا إلى رفوفكم.'}
-              </p>
-
-              {/* 4 Feature Columns */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-[#5B8C51] text-white flex items-center justify-center text-2xl shrink-0">
-                    <i className="flaticon-ecologism"></i>
-                  </div>
-                  <div>
-                    <h3 className="font-serif text-lg font-bold text-white mb-1">
-                      {isEn ? 'Organic & Sustainable' : 'عضوي ومستدام'}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                      {isEn
-                        ? 'All our herbs are grown using eco-friendly methods, ensuring natural taste and freshness.'
-                        : 'تُزرع كافة محاصيلنا بأساليب بيئية آمنة تضمن النكهة الطبيعية والنضارة التامة.'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-[#5B8C51] text-white flex items-center justify-center text-2xl shrink-0">
-                    <i className="flaticon-harvest"></i>
-                  </div>
-                  <div>
-                    <h3 className="font-serif text-lg font-bold text-white mb-1">
-                      {isEn ? 'Global Export Expertise' : 'خبرة تصدير عالمية'}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                      {isEn
-                        ? 'We export to countries worldwide, backed by certifications, strong logistics, and reliable delivery.'
-                        : 'نصدر لمختلف قارات العالم مدعومين بشهادات معتمدة وشبكة شحن سريعة.'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-[#5B8C51] text-white flex items-center justify-center text-2xl shrink-0">
-                    <i className="flaticon-diet"></i>
-                  </div>
-                  <div>
-                    <h3 className="font-serif text-lg font-bold text-white mb-1">
-                      {isEn ? 'Customer Focused' : 'تركيز تام على العميل'}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                      {isEn
-                        ? 'We prioritize customer satisfaction by offering tailored solutions, flexible packaging, and support.'
-                        : 'نلبي متطلباتكم بمرونة عالية تشمل التغليف المخصص والدعم الفني المتواصل.'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-[#5B8C51] text-white flex items-center justify-center text-2xl shrink-0">
-                    <i className="flaticon-high-quality"></i>
-                  </div>
-                  <div>
-                    <h3 className="font-serif text-lg font-bold text-white mb-1">
-                      {isEn ? 'Uncompromised Quality' : 'جودة لا تهاون فيها'}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                      {isEn
-                        ? 'From farm selection to final packaging, every step follows strict quality control.'
-                        : 'من الحصاد الأولي حتى العبوة المغلقة، تخضع كل خطوة لرقابة صارمة.'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-
-            {/* Right Video Thumbnail Box */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white/20 aspect-video group">
-                <img
-                  src="/assets/img/choose/01.jpg"
-                  onError={(e) => {
-                    // Fallback to slider2 if choose/01.jpg missing
-                    (e.target as HTMLImageElement).src = '/assets/img/slider2.jpg';
-                  }}
-                  alt="Choose Us Video"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-                <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                  <button
-                    onClick={() => setIsVideoModalOpen(true)}
-                    className="w-20 h-20 rounded-full bg-[#5B8C51] text-white flex items-center justify-center text-2xl shadow-2xl hover:scale-110 hover:bg-white hover:text-[#0F4229] transition-all duration-300"
-                    aria-label="Play video"
-                  >
-                    <i className="fas fa-play ml-1"></i>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════════════════════
-          9. TESTIMONIALS AREA (Agriox .testimonial-area bg py-120)
-      ══════════════════════════════════════════════════════════ */}
-      <section className="py-24 bg-[#E8F5E9] dark:bg-[#111912] transition-colors">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-          
-          {/* Header */}
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="site-title-tagline">{isEn ? 'Testimonials' : 'آراء العملاء'}</span>
-            <h2 className="site-title text-3xl sm:text-4xl font-bold mt-1 text-[#0F4229] dark:text-white">
-              {isEn ? 'What Our Clients Say' : 'ماذا يقول عنا عملاؤنا الدوليون'}
-            </h2>
-            <div className="heading-divider"></div>
-            <p className="text-sm sm:text-base text-[#757F95] dark:text-gray-300 leading-relaxed">
-              {isEn
-                ? 'Hear from our satisfied clients around the world who trust Kingdom Spices Herbs for premium organic herbs, spices, and seeds.'
-                : 'آراء موثوقة من شركائنا ومستوردينا في بريطانيا والولايات المتحدة وكندا وإسبانيا.'}
-            </p>
-          </div>
-
-          {/* Testimonials Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {oldTestimonialsData.map((item, idx) => (
-              <div
-                key={idx}
-                className="rounded-2xl bg-white dark:bg-[#141913] p-6 shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-              >
-                <div>
-                  {/* Quote icon & text */}
-                  <div className="text-[#5B8C51] text-2xl mb-3">
-                    <i className="fas fa-quote-right"></i>
-                  </div>
-                  <p className="text-sm text-[#757F95] dark:text-gray-300 leading-relaxed italic mb-6">
-                    &ldquo;{isEn ? item.quote : item.quote_ar}&rdquo;
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-gray-100 dark:border-white/5 flex items-center gap-3">
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="w-12 h-12 rounded-full object-cover border-2 border-[#5B8C51]"
-                  />
-                  <div>
-                    <h4 className="font-serif text-base font-bold text-[#181818] dark:text-white">
-                      {item.name}
-                    </h4>
-                    <p className="text-xs text-[#757F95] dark:text-gray-400">{item.role}</p>
-                    <div className="flex items-center gap-1 text-xs text-[#d6b161] mt-1">
-                      <i className="fas fa-star"></i>
-                      <i className="fas fa-star"></i>
-                      <i className="fas fa-star"></i>
-                      <i className="fas fa-star"></i>
-                      <i className="fas fa-star"></i>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-        </div>
-      </section>
-
-      {/* ── Video Modal ── */}
+      {/* Video Modal */}
       <AnimatePresence>
         {isVideoModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              className="relative w-full max-w-4xl bg-black rounded-3xl overflow-hidden shadow-2xl border border-white/20"
-            >
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
+          >
+            <div className="relative w-full max-w-4xl bg-black rounded-3xl overflow-hidden shadow-2xl border border-white/20">
               <button
                 onClick={() => setIsVideoModalOpen(false)}
-                className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-white/20 hover:bg-[#5B8C51] text-white flex items-center justify-center"
+                className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-white/20 hover:bg-[#10b981] text-white flex items-center justify-center transition-all"
+                aria-label="Close Video"
               >
                 <FiX className="w-6 h-6" />
               </button>
-              <video controls autoPlay className="w-full aspect-video object-cover">
-                <source src="/assets/img/slider1.mp4" type="video/mp4" />
-              </video>
-            </motion.div>
-          </div>
+              <div className="aspect-video w-full bg-black">
+                <video src="/assets/img/slider1.mp4" controls autoPlay className="w-full h-full object-contain" />
+              </div>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ── Image Lightbox Modal ── */}
+      {/* Image Lightbox Modal */}
       <AnimatePresence>
         {previewImage && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm"
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             onClick={() => setPreviewImage(null)}
+            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8 cursor-pointer"
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              className="relative max-w-3xl max-h-[85vh] rounded-2xl overflow-hidden shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
+            <div className="relative max-w-4xl max-h-[85vh] rounded-2xl overflow-hidden border border-white/20 shadow-2xl">
               <button
                 onClick={() => setPreviewImage(null)}
-                className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/50 hover:bg-[#5B8C51] text-white flex items-center justify-center"
+                className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/60 hover:bg-[#10b981] text-white flex items-center justify-center transition-all"
               >
                 <FiX className="w-6 h-6" />
               </button>
-              <img src={previewImage} alt="Preview" className="w-full h-auto object-contain max-h-[80vh]" />
-            </motion.div>
-          </div>
+              <img src={previewImage} alt="Product Preview" className="w-full h-full object-contain max-h-[80vh]" />
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </Layout>

@@ -1,261 +1,241 @@
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
+import { FiArrowRight, FiAward, FiCheckCircle, FiGlobe, FiShield, FiStar } from "react-icons/fi";
+import { FaLeaf, FaSeedling, FaShippingFast } from "react-icons/fa";
 import Layout from "@/components/Layout";
+import PageHero from "@/components/PageHero";
 import { useAppStore } from "@/store";
-import { translations } from "@/lib/translations";
 import { oldTestimonialsData } from "@/lib/oldProjectData";
 
 export default function AboutPage() {
   const { language } = useAppStore();
-  const t = translations[language];
   const isEn = language === "en";
-  const [activeTestimonial, setActiveTestimonial] = useState(0);
+
+  const pillars = [
+    {
+      icon: FaLeaf,
+      title: isEn ? "Vision" : "الرؤية",
+      desc: isEn
+        ? "Make sustainable Egyptian botanicals the industry standard, not the exception."
+        : "جعل النباتات الطبية والأعشاب المستدامة معياراً أساسياً في الصناعة وليست مجرد استثناء.",
+    },
+    {
+      icon: FaSeedling,
+      title: isEn ? "Mission" : "الرسالة",
+      desc: isEn
+        ? "Build resilient supply chains with smallholder and large-scale farms. Validate quality using measurable, repeatable methods."
+        : "بناء سلاسل إمداد مرنة ومستدامة بالتعاون مع المزارع، والتحقق من الجودة بأعلى المعايير المخبرية الدقيقة.",
+    },
+    {
+      icon: FiShield,
+      title: isEn ? "Values" : "القيم",
+      desc: isEn
+        ? "Transparency • Stewardship • Craft • Reliability"
+        : "الشفافية المطلقة • حماية البيئة والاستدامة • الإتقان والحرفية • الموثوقية",
+    },
+  ];
+
+  const stats = [
+    { icon: FaShippingFast, value: "1500+", label: isEn ? "Projects Delivered" : "شحنة ومشروع تم تسليمه" },
+    { icon: FiGlobe, value: "250+", label: isEn ? "Global Clients" : "عميل دولي حول العالم" },
+    { icon: FaSeedling, value: "120+", label: isEn ? "Partner Farmers" : "مزارع شريك معتمد" },
+    { icon: FiAward, value: "50+", label: isEn ? "Export Destinations" : "دولة ووجهة تصدير" },
+  ];
 
   return (
     <Layout
-      title={isEn ? "About Us - Kingdom Spices Herbs" : "من نحن - كينجدوم سبايسز هيربس"}
+      title={isEn ? "About Us - Falcon Herbs" : "من نحن - فالكون هيربس"}
       description={
         isEn
-          ? "Learn about Kingdom Spices Herbs, our mission, vision, and decades of expertise in organic herbs, spices, and seeds."
-          : "تعرف على كينجدوم سبايسز هيربس، رسالتنا ورؤيتنا وخبرتنا الطويلة في تصدير الأعشاب الطبية والبهارات والبذور العضوية."
+          ? "Learn about Falcon Herbs, our mission, vision, and decades of expertise in organic herbs, spices, and seeds."
+          : "تعرف على فالكون هيربس، رسالتنا ورؤيتنا وخبرتنا الطويلة في تصدير الأعشاب الطبية والبهارات والبذور العضوية."
       }
     >
-      <main className="main">
-        {/* ── Breadcrumb ────────────────────────────────────── */}
-        <div
-          className="site-breadcrumb"
-          style={{ background: "url(/assets/img/breadcrumb/breadcrumb.jpg) no-repeat center center / cover" }}
-        >
-          <div className="container">
-            <h2 className="breadcrumb-title">{isEn ? "About Us" : "من نحن"}</h2>
-            <ul className="breadcrumb-menu">
-              <li>
-                <Link href="/">{isEn ? "Home" : "الرئيسية"}</Link>
-              </li>
-              <li className="active">{isEn ? "About Us" : "من نحن"}</li>
-            </ul>
-          </div>
-        </div>
+      <main className={`bg-[#f4f8f5] dark:bg-[#070b08] transition-colors ${isEn ? "" : "rtl"}`}>
+        <PageHero
+          badge={isEn ? "25+ Years Of Botanical Heritage" : "أكثر من 25 عاماً من الخبرة"}
+          title={isEn ? "About" : "عن"}
+          accentWord={isEn ? "Falcon Herbs" : "فالكون هيربس"}
+          subtitle={
+            isEn
+              ? "Farmers at heart, technologists by design — connecting fertile Egyptian valleys with global tea, spice, and wellness brands."
+              : "مزارعون في الصميم وتقنيون بالتصميم — نربط الوديان المصرية الخصبة بكبرى العلامات العالمية."
+          }
+          breadcrumbs={[
+            { label: isEn ? "Home" : "الرئيسية", href: "/" },
+            { label: isEn ? "About Us" : "من نحن" },
+          ]}
+        />
 
-        {/* ── About Area ─────────────────────────────────────── */}
-        <div className="about-area py-120">
-          <div className="container">
-            <div className="row align-items-center">
-              <div className="col-lg-6">
-                <div className="about-left">
-                  <div className="about-img">
-                    <div className="row">
-                      <div className="col-lg-6 col-6">
-                        <img
-                          className="about-img-1"
-                          src="/assets/img/about/01.jpg"
-                          alt="Kingdom Spices Herbs Farm"
-                        />
-                      </div>
-                      <div className="col-lg-6 col-6">
-                        <img
-                          className="about-img-2 mb-4"
-                          src="/assets/img/about/02.jpg"
-                          alt="Herb Processing"
-                        />
-                        <img
-                          className="about-img-3"
-                          src="/assets/img/about/03.jpg"
-                          alt="Organic Harvest"
-                        />
-                      </div>
+        {/* ── Story & Heritage Bento ─────────────────────────── */}
+        <section className="py-16 lg:py-24">
+          <div className="max-w-[1260px] mx-auto px-6 lg:px-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+              {/* Visual Collage */}
+              <div className="lg:col-span-6 relative">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="glass-luxury p-2.5 rounded-[28px] overflow-hidden">
+                    <img
+                      src="/assets/img/about/01.jpg"
+                      alt="Falcon Herbs Farm"
+                      className="w-full h-72 sm:h-80 object-cover rounded-[20px]"
+                    />
+                  </div>
+                  <div className="space-y-4">
+                    <div className="glass-luxury p-2 rounded-[24px] overflow-hidden">
+                      <img
+                        src="/assets/img/about/02.jpg"
+                        alt="Herb Processing"
+                        className="w-full h-36 sm:h-40 object-cover rounded-[18px]"
+                      />
+                    </div>
+                    <div className="glass-luxury p-2 rounded-[24px] overflow-hidden">
+                      <img
+                        src="/assets/img/about/03.jpg"
+                        alt="Organic Harvest"
+                        className="w-full h-36 sm:h-40 object-cover rounded-[18px]"
+                      />
                     </div>
                   </div>
-                  <div className="about-experience">
-                    <span>25</span>
-                    <h5>
-                      {isEn ? (
-                        <>Years Of <br /> Experience</>
-                      ) : (
-                        <>عاماً من <br /> الخبرة</>
-                      )}
-                    </h5>
-                  </div>
+                </div>
+
+                <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-5 sm:start-6 rounded-2xl bg-gradient-to-r from-[#5B8C51] to-[#10b981] text-white px-6 py-4 shadow-2xl flex items-center gap-4">
+                  <span className="font-headline-lg text-3xl sm:text-4xl font-extrabold">25+</span>
+                  <span className="text-xs font-bold uppercase tracking-wider leading-tight">
+                    {isEn ? "Years Of\nExport Excellence" : "عاماً من\nالريادة التصديرية"}
+                  </span>
                 </div>
               </div>
 
-              <div className="col-lg-6">
-                <div className="about-right">
-                  <div className="site-heading mb-3">
-                    <span className="site-title-tagline">{isEn ? "About Us" : "من نحن"}</span>
-                    <h2 className="site-title">
-                      {isEn ? "Farmers at Heart, Technologists by Design" : "مزارعون في الصميم، تقنيون بالتصميم"}
-                    </h2>
-                    <div className="heading-divider"></div>
-                  </div>
-                  <p className="about-text">
-                    {isEn
-                      ? "We're farmers at heart and technologists by design. Kingdom Spices Herbs blends regenerative agriculture with validated processes to produce ingredients that meet global compliance and delight end consumers. From local Egyptian farms to international markets, we are dedicated to exporting premium medicinal herbs, spices, legumes, and seeds."
-                      : "نحن مزارعون في الصميم وتقنيون بالتصميم. تمزج كينجدوم سبايسز هيربس بين الزراعة المتجددة والعمليات المعتمدة لإنتاج مكونات تلبي معايير الامتثال العالمية وتسعد المستهلك النهائي. من المزارع المصرية الخصبة إلى الأسواق الدولية، نكرس جهودنا لتصدير أجود الأعشاب الطبية والتوابل والبذور."}
-                  </p>
+              {/* Narrative + Pillars */}
+              <div className="lg:col-span-6 space-y-6">
+                <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#059669] dark:text-[#34d399] block">
+                  {isEn ? "Our Identity" : "هويتنا"}
+                </span>
+                <h2 className="font-headline-lg text-3xl sm:text-4xl font-extrabold text-[#0f2419] dark:text-white leading-tight">
+                  {isEn
+                    ? "Farmers at Heart, Technologists by Design"
+                    : "مزارعون في الصميم، تقنيون بالتصميم"}
+                </h2>
+                <p className="text-sm sm:text-base text-[#4a6355] dark:text-neutral-300 leading-relaxed">
+                  {isEn
+                    ? "Falcon Herbs blends regenerative agriculture with validated laboratory processes to produce botanical ingredients that meet strict EU and USDA compliance. From Fayoum and Minya farms to 50+ international ports, we export premium medicinal herbs, spices, and organic seeds."
+                    : "تمزج فالكون هيربس بين الزراعة المتجددة والعمليات المخبرية المعتمدة لإنتاج مكونات نباتية تلبي أشد معايير الامتثال الأوروبية والأمريكية. من مزارع الفيوم والمنيا إلى أكثر من 50 ميناءً دولياً، نصدر أجود الأعشاب الطبية والتوابل والبذور العضوية."}
+                </p>
 
-                  <div className="about-list-wrapper">
-                    <ul className="about-list list-unstyled">
-                      <li>
-                        <div className="icon">
-                          <i className="flaticon-shovel"></i>
+                <div className="space-y-3.5 pt-2">
+                  {pillars.map((item, idx) => {
+                    const Icon = item.icon;
+                    return (
+                      <div
+                        key={idx}
+                        className="glass-luxury p-4 sm:p-5 rounded-2xl flex items-start gap-4"
+                      >
+                        <div className="w-11 h-11 rounded-xl bg-[#10b981]/15 text-[#059669] dark:text-[#34d399] flex items-center justify-center shrink-0">
+                          <Icon className="w-5 h-5" />
                         </div>
-                        <div className="text">
-                          <h4>{isEn ? "Vision" : "الرؤية"}</h4>
-                          <p>
-                            {isEn
-                              ? "Make sustainable botanicals the industry standard, not the exception."
-                              : "جعل النباتات الطبية والأعشاب المستدامة معياراً أساسياً في الصناعة وليست مجرد استثناء."}
+                        <div>
+                          <h3 className="font-headline-sm text-base font-bold text-[#0f2419] dark:text-white">
+                            {item.title}
+                          </h3>
+                          <p className="text-xs sm:text-sm text-[#4a6355] dark:text-neutral-300 mt-1 leading-relaxed">
+                            {item.desc}
                           </p>
                         </div>
-                      </li>
-                      <li>
-                        <div className="icon">
-                          <i className="flaticon-sapling"></i>
-                        </div>
-                        <div className="text">
-                          <h4>{isEn ? "Mission" : "الرسالة"}</h4>
-                          <p>
-                            {isEn
-                              ? "Build resilient supply chains with smallholder and large-scale farms. Validate quality using measurable, repeatable methods."
-                              : "بناء سلاسل إمداد مرنة ومستدامة بالتعاون مع المزارع، والتحقق من الجودة بأعلى المعايير المخبرية الدقيقة."}
-                          </p>
-                        </div>
-                      </li>
-                      <li>
-                        <div className="icon">
-                          <i className="flaticon-high-quality"></i>
-                        </div>
-                        <div className="text">
-                          <h4>{isEn ? "Values" : "القيم"}</h4>
-                          <p>
-                            {isEn
-                              ? "Transparency • Stewardship • Craft • Reliability"
-                              : "الشفافية المطلقة • حماية البيئة والاستدامة • الإتقان والحرفية • الموثوقية"}
-                          </p>
-                        </div>
-                      </li>
-                    </ul>
-                  </div>
+                      </div>
+                    );
+                  })}
+                </div>
 
-                  <Link href="/products" className="theme-btn">
-                    {isEn ? "Explore Our Products" : "تصفح منتجاتنا"}
-                    <i className={isEn ? "far fa-arrow-right ms-2" : "far fa-arrow-left me-2"}></i>
+                <div className="pt-2">
+                  <Link
+                    href="/products"
+                    className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#5B8C51] to-[#10b981] hover:brightness-110 text-white font-extrabold text-xs uppercase tracking-widest shadow-lg transition-all"
+                  >
+                    <span>{isEn ? "Explore Our Products" : "تصفح منتجاتنا"}</span>
+                    <FiArrowRight className={`w-4 h-4 ${isEn ? "" : "rotate-180"}`} />
                   </Link>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* ── Counter Area ───────────────────────────────────── */}
-        <div className="counter-area pt-50 pb-50">
-          <div className="container">
-            <div className="row">
-              <div className="col-lg-3 col-sm-6 mb-4 mb-lg-0">
-                <div className="counter-box">
-                  <div className="icon">
-                    <i className="flaticon-gardening-1"></i>
+        {/* ── Stats Band ─────────────────────────────────────── */}
+        <section className="py-14 bg-[#e8f1eb]/75 dark:bg-[#0a100c] border-y border-[#5B8C51]/15 dark:border-white/10">
+          <div className="max-w-[1260px] mx-auto px-6 lg:px-12">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+              {stats.map((st, idx) => {
+                const Icon = st.icon;
+                return (
+                  <div
+                    key={idx}
+                    className="glass-luxury rounded-[24px] p-6 text-center flex flex-col items-center justify-center"
+                  >
+                    <div className="w-12 h-12 rounded-2xl bg-[#10b981]/15 text-[#059669] dark:text-[#34d399] flex items-center justify-center mb-3">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div className="font-headline-lg text-3xl sm:text-4xl font-extrabold text-[#0f2419] dark:text-white">
+                      {st.value}
+                    </div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-[#4a6355] dark:text-neutral-300 mt-1">
+                      {st.label}
+                    </div>
                   </div>
-                  <div>
-                    <span className="counter">1500+</span>
-                    <h6 className="title">
-                      {isEn ? "+ Projects Successfully Delivered" : "+ شحنة ومشروع تم تسليمه بنجاح"}
-                    </h6>
-                  </div>
-                </div>
-              </div>
-              <div className="col-lg-3 col-sm-6 mb-4 mb-lg-0">
-                <div className="counter-box">
-                  <div className="icon">
-                    <i className="flaticon-service"></i>
-                  </div>
-                  <div>
-                    <span className="counter">250+</span>
-                    <h6 className="title">
-                      {isEn ? "+ Satisfied Global Clients" : "+ عميل دولي راضٍ حول العالم"}
-                    </h6>
-                  </div>
-                </div>
-              </div>
-              <div className="col-lg-3 col-sm-6 mb-4 mb-lg-0">
-                <div className="counter-box">
-                  <div className="icon">
-                    <i className="flaticon-farmer"></i>
-                  </div>
-                  <div>
-                    <span className="counter">120+</span>
-                    <h6 className="title">
-                      {isEn ? "+ Active Partner Farmers" : "+ مزارع شريك معتمد"}
-                    </h6>
-                  </div>
-                </div>
-              </div>
-              <div className="col-lg-3 col-sm-6 mb-4 mb-lg-0">
-                <div className="counter-box">
-                  <div className="icon">
-                    <i className="flaticon-medal"></i>
-                  </div>
-                  <div>
-                    <span className="counter">50+</span>
-                    <h6 className="title">
-                      {isEn ? "+ Win Awards & Certificates" : "+ شهادة وجائزة تميز وجودة"}
-                    </h6>
-                  </div>
-                </div>
-              </div>
+                );
+              })}
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* ── Testimonials Area ──────────────────────────────── */}
-        <div className="testimonial-area bg py-120">
-          <div className="container">
-            <div className="row">
-              <div className="col-lg-6 mx-auto">
-                <div className="site-heading text-center">
-                  <span className="site-title-tagline">{isEn ? "Testimonials" : "آراء العملاء"}</span>
-                  <h2 className="site-title">{isEn ? "What Our Clients Say" : "ماذا يقول عملاؤنا عنا"}</h2>
-                  <div className="heading-divider"></div>
-                  <p>
-                    {isEn
-                      ? "Hear from our satisfied clients around the world who trust Kingdom Spices Herbs for premium organic herbs, spices, and seeds."
-                      : "آراء شركائنا وعملائنا الدوليين الذين يثقون في كينجدوم سبايسز هيربس لتوريد أرقى الأعشاب والتوابل والبذور."}
-                  </p>
-                </div>
-              </div>
+        {/* ── Testimonials ───────────────────────────────────── */}
+        <section className="py-16 lg:py-24">
+          <div className="max-w-[1260px] mx-auto px-6 lg:px-12">
+            <div className="text-center max-w-2xl mx-auto mb-12">
+              <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#059669] dark:text-[#34d399] block mb-2">
+                {isEn ? "Global Partners" : "آراء شركائنا"}
+              </span>
+              <h2 className="font-headline-lg text-3xl sm:text-4xl font-extrabold text-[#0f2419] dark:text-white">
+                {isEn ? "What Our Clients Say" : "ماذا يقول عملاؤنا عنا"}
+              </h2>
             </div>
 
-            <div className="row mt-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {oldTestimonialsData.map((testi, idx) => (
-                <div className="col-lg-6 col-md-6 mb-4" key={idx}>
-                  <div className="testimonial-single h-100 d-flex flex-column justify-between">
-                    <div className="testimonial-quote">
-                      <span className="testimonial-quote-icon">
-                        <i className="fas fa-quote-right"></i>
-                      </span>
-                      <p>"{isEn ? testi.quote : testi.quote_ar}"</p>
+                <div
+                  key={idx}
+                  className="glass-luxury rounded-[28px] p-7 flex flex-col justify-between gap-6"
+                >
+                  <p className="text-sm sm:text-base text-[#0f2419] dark:text-neutral-200 leading-relaxed italic">
+                    &ldquo;{isEn ? testi.quote : testi.quote_ar}&rdquo;
+                  </p>
+                  <div className="flex items-center justify-between pt-4 border-t border-black/10 dark:border-white/10">
+                    <div className="flex items-center gap-3.5">
+                      <img
+                        src={testi.image}
+                        alt={testi.name}
+                        className="w-12 h-12 rounded-full object-cover ring-2 ring-[#10b981]/40"
+                      />
+                      <div>
+                        <h4 className="font-bold text-sm text-[#0f2419] dark:text-white">
+                          {testi.name}
+                        </h4>
+                        <p className="text-xs text-[#4a6355] dark:text-neutral-400">
+                          {testi.role}
+                        </p>
+                      </div>
                     </div>
-                    <div className="testimonial-content mt-4">
-                      <div className="testimonial-author-img">
-                        <img src={testi.image} alt={testi.name} />
-                      </div>
-                      <div className="testimonial-author-info">
-                        <h4>{testi.name}</h4>
-                        <p>{testi.role}</p>
-                        <div className="testimonial-rate text-warning">
-                          {[...Array(testi.rating)].map((_, i) => (
-                            <i key={i} className="fas fa-star me-1"></i>
-                          ))}
-                        </div>
-                      </div>
+                    <div className="flex items-center gap-1 text-[#d6b161]">
+                      {[...Array(testi.rating)].map((_, i) => (
+                        <FiStar key={i} className="w-4 h-4 fill-current" />
+                      ))}
                     </div>
                   </div>
                 </div>
               ))}
             </div>
           </div>
-        </div>
+        </section>
       </main>
     </Layout>
   );

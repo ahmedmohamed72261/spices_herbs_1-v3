@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import Link from 'next/link';
-import { FiArrowRight } from 'react-icons/fi';
+import { FiArrowRight, FiArrowLeft } from 'react-icons/fi';
 import { getAssetUrl } from '@/lib/api';
 import { useAppStore } from '@/store';
 
@@ -11,7 +11,6 @@ interface ProductCardProps {
   description: string;
   image?: string | null;
   isFeatured?: boolean;
-
 }
 
 const ProductCard: FC<ProductCardProps> = ({
@@ -23,53 +22,51 @@ const ProductCard: FC<ProductCardProps> = ({
   isFeatured = false,
 }) => {
   const { language } = useAppStore();
-  const viewDetailsLabel = language === 'en' ? 'Explore' : 'استكشف';
+  const isEn = language === 'en';
+  const viewDetailsLabel = isEn ? 'Explore Product' : 'عرض التفاصيل';
+  const Arrow = isEn ? FiArrowRight : FiArrowLeft;
 
   return (
     <Link href={`/products/${id}`} className="block h-full group">
-      <article className="h-full rounded-[32px] overflow-hidden bg-white/60 dark:bg-white/5 backdrop-blur-2xl border border-white/40 dark:border-white/10 hover:border-secondary/40 shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 flex flex-col relative">
-        
-        {/* Floating Badge */}
-        <div className="absolute top-5 left-5 z-20 flex gap-2">
-          <span className="font-label-sm text-[10px] px-4 py-1.5 rounded-full bg-white/80 dark:bg-black/50 backdrop-blur-md text-primary uppercase font-bold tracking-widest shadow-sm">
-            {category}
-          </span>
-          {isFeatured && (
-            <span className="font-label-sm text-[10px] px-4 py-1.5 rounded-full bg-secondary/90 backdrop-blur-md text-on-secondary uppercase font-bold tracking-widest shadow-sm">
-              {language === 'en' ? 'Featured' : 'مميز'}
+      <article className="h-full rounded-[26px] overflow-hidden glass-luxury hover:border-[#10b981]/50 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col relative p-4">
+        <div className="relative overflow-hidden aspect-[4/3] rounded-[18px] bg-[#e6efe9] dark:bg-[#0a100c] w-full">
+          <div className={`absolute top-3 ${isEn ? 'left-3' : 'right-3'} z-20 flex flex-wrap gap-1.5`}>
+            <span className="text-[10px] px-3 py-1 rounded-full bg-[#070b08]/80 border border-[#10b981]/35 text-[#34d399] uppercase font-extrabold tracking-wider backdrop-blur-md">
+              {category}
             </span>
-          )}
-        </div>
+            {isFeatured && (
+              <span className="text-[10px] px-3 py-1 rounded-full bg-[#e9c46a] text-[#070b08] uppercase font-extrabold tracking-wider shadow-sm">
+                {isEn ? '100% Natural' : '100% طبيعي'}
+              </span>
+            )}
+          </div>
 
-        {/* Image Section */}
-        <div className="relative overflow-hidden aspect-[4/3] bg-surface-container-high w-full">
           {image ? (
             <img
               src={getAssetUrl(image)}
               alt={name}
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-surface-container-high">
-              <span className="text-[10px] font-label-sm font-bold text-outline uppercase tracking-wider">No Image</span>
+            <div className="w-full h-full flex items-center justify-center">
+              <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">
+                {isEn ? 'No Image' : 'لا توجد صورة'}
+              </span>
             </div>
           )}
-          {/* Glass Gradient overlay at bottom of image */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
         </div>
 
-        {/* Content Section */}
-        <div className="p-6 md:p-8 flex flex-col flex-grow relative z-10 bg-white/60 dark:bg-white/5 backdrop-blur-2xl">
-          <h3 className="font-headline-sm text-[22px] font-bold text-primary mb-3 line-clamp-1 group-hover:text-secondary transition-colors">
+        <div className="pt-5 pb-1 px-2 flex flex-col flex-grow text-center">
+          <h3 className="font-headline-sm text-lg font-bold text-[#0f2419] dark:text-white mb-1.5 line-clamp-1 group-hover:text-[#10b981] dark:group-hover:text-[#34d399] transition-colors">
             {name}
           </h3>
-          <p className="font-body-sm text-[15px] text-on-surface-variant leading-relaxed line-clamp-2 mb-8 flex-grow">
+          <p className="font-body-sm text-xs text-[#4a6355] dark:text-neutral-300 leading-relaxed line-clamp-2 mb-5 flex-grow">
             {description}
           </p>
 
-          <div className="flex items-center gap-2 mt-auto font-label-sm text-[12px] font-bold text-secondary uppercase tracking-widest">
-            {viewDetailsLabel}
-            <FiArrowRight className="group-hover:translate-x-1 transition-transform" />
+          <div className="mt-auto w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#5B8C51] to-[#10b981] text-white py-2.5 px-5 text-xs font-extrabold uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(16,185,129,0.22)] group-hover:brightness-110">
+            <span>{viewDetailsLabel}</span>
+            <Arrow className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
           </div>
         </div>
       </article>

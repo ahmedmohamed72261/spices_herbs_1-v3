@@ -1,11 +1,14 @@
 import React, { useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
+import { GetStaticProps, GetStaticPaths } from "next";
+import { FiArrowLeft, FiArrowRight, FiCheck, FiShare2, FiStar } from "react-icons/fi";
+import { FaWhatsapp } from "react-icons/fa";
 import Layout from "@/components/Layout";
+import PageHero from "@/components/PageHero";
 import { useAppStore } from "@/store";
 import { oldProductsData, OldProduct } from "@/lib/oldProjectData";
 import api from "@/lib/api";
-import { GetStaticProps, GetStaticPaths } from "next";
 
 interface ProductDetailsProps {
   product: OldProduct;
@@ -21,10 +24,8 @@ export default function ProductDetailsPage({ product, relatedProducts }: Product
   if (router.isFallback) {
     return (
       <Layout title="Loading Product...">
-        <div className="container py-120 text-center">
-          <div className="spinner-border text-success" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
+        <div className="min-h-[60vh] flex items-center justify-center bg-[#f4f8f5] dark:bg-[#070b08]">
+          <div className="w-10 h-10 rounded-full border-2 border-[#10b981] border-t-transparent animate-spin" />
         </div>
       </Layout>
     );
@@ -33,33 +34,30 @@ export default function ProductDetailsPage({ product, relatedProducts }: Product
   if (!product) {
     return (
       <Layout title="Product Not Found">
-        <div className="case-single-area py-120">
-          <div className="container text-center">
-            <h3>{isEn ? "Product Not Found" : "المنتج غير موجود"}</h3>
-            <Link href="/products" className="theme-btn mt-4">
-              {isEn ? "Back to Products" : "العودة إلى المنتجات"}
-            </Link>
-          </div>
+        <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 bg-[#f4f8f5] dark:bg-[#070b08] text-[#0f2419] dark:text-white px-6">
+          <h3 className="text-2xl font-bold">{isEn ? "Product Not Found" : "المنتج غير موجود"}</h3>
+          <Link
+            href="/products"
+            className="px-6 py-3 rounded-full bg-gradient-to-r from-[#5B8C51] to-[#10b981] text-white text-xs font-extrabold uppercase tracking-wider"
+          >
+            {isEn ? "Back to Products" : "العودة إلى المنتجات"}
+          </Link>
         </div>
       </Layout>
     );
   }
 
-  const pName = isEn
-    ? (product.name_en || product.name)
-    : (product.name_ar || product.name);
+  const pName = isEn ? product.name_en || product.name : product.name_ar || product.name;
   const pDesc = isEn
-    ? (product.description_en || product.description)
-    : (product.description_ar || product.description);
+    ? product.description_en || product.description
+    : product.description_ar || product.description;
   const pCat = isEn
-    ? (product.category?.name || "Botanical Herbs")
-    : (product.category?.slug === "herbs"
-        ? "الأعشاب الطبية"
-        : product.category?.slug === "spices"
-        ? "التوابل الفاخرة"
-        : product.category?.slug === "seeds"
-        ? "البذور الزراعية"
-        : "الأعشاب");
+    ? product.category?.name || "Botanical Herbs"
+    : product.category?.slug === "spices"
+    ? "التوابل الفاخرة"
+    : product.category?.slug === "seeds"
+    ? "البذور الزراعية"
+    : "الأعشاب الطبية";
 
   const handleShare = () => {
     if (typeof window !== "undefined") {
@@ -72,248 +70,221 @@ export default function ProductDetailsPage({ product, relatedProducts }: Product
   const whatsappNumber = "2001021500622";
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
     isEn
-      ? `Hello Kingdom Spices Herbs, I am inquiring about product: ${pName}`
-      : `مرحباً كينجدوم سبايسز هيربس، أود الاستفسار عن منتج: ${pName}`
+      ? `Hello Falcon Herbs, I am inquiring about product: ${pName}`
+      : `مرحباً فالكون هيربس، أود الاستفسار عن منتج: ${pName}`
   )}`;
+
+  const specs = [
+    { label: isEn ? "Category" : "التصنيف", value: pCat },
+    { label: isEn ? "Origin" : "بلد المنشأ", value: isEn ? "Egypt (Fayoum / Minya)" : "مصر (الفيوم / المنيا)" },
+    { label: isEn ? "Quality Grade" : "درجة النقاء", value: isEn ? "Export Grade A (99.8%)" : "درجة أولى تصدير (99.8%)" },
+    { label: isEn ? "Cultivation" : "نوع الزراعة", value: isEn ? "Certified 100% Organic" : "عضوي معتمد 100%" },
+    { label: isEn ? "Packaging" : "خيارات التعبئة", value: isEn ? "1kg - 25kg Kraft / Poly Bags" : "1كجم - 25كجم أكياس كرافت" },
+  ];
 
   return (
     <Layout
-      title={`${pName} - Kingdom Spices Herbs`}
-      description={pDesc ? pDesc.slice(0, 150) : "Kingdom Spices Herbs"}
+      title={`${pName} - Falcon Herbs`}
+      description={pDesc ? pDesc.slice(0, 150) : "Falcon Herbs Export Product"}
     >
-      <main className="main">
-        {/* ── Breadcrumb ────────────────────────────────────── */}
-        <div
-          className="site-breadcrumb"
-          style={{ background: "url(/assets/img/breadcrumb/breadcrumb.jpg) no-repeat center center / cover" }}
-        >
-          <div className="container">
-            <h2 className="breadcrumb-title">{pName}</h2>
-            <ul className="breadcrumb-menu">
-              <li>
-                <Link href="/">{isEn ? "Home" : "الرئيسية"}</Link>
-              </li>
-              <li>
-                <Link href="/products">{isEn ? "Products" : "المنتجات"}</Link>
-              </li>
-              <li className="active">{pName}</li>
-            </ul>
-          </div>
-        </div>
+      <main className={`bg-[#f4f8f5] dark:bg-[#070b08] transition-colors ${isEn ? "" : "rtl"}`}>
+        <PageHero
+          badge={pCat}
+          title={pName}
+          breadcrumbs={[
+            { label: isEn ? "Home" : "الرئيسية", href: "/" },
+            { label: isEn ? "Products" : "المنتجات", href: "/products" },
+            { label: pName },
+          ]}
+        />
 
-        {/* ── Case Single Area ──────────────────────────────── */}
-        <div className="case-single-area py-120">
-          <div className="container">
-            <div className="case-single-wrapper">
-              <div className="row">
-                {/* ── Left Sidebar ───────────────────────────── */}
-                <div className="col-xl-4 col-lg-4 mb-5 mb-lg-0">
-                  <div className="case-sidebar">
-                    <div className="widget case-sidebar-content p-4 rounded bg-white shadow-sm mb-4">
-                      <h4 className="case-sidebar-title mb-4 pb-2 border-bottom">
-                        {isEn ? "Product Specifications" : "مواصفات المنتج"}
-                      </h4>
-                      <ul className="list-unstyled">
-                        <li className="d-flex justify-content-between py-2 border-bottom">
-                          <strong>{isEn ? "Category" : "التصنيف"}</strong>
-                          <span className="text-muted">{pCat}</span>
-                        </li>
-                        <li className="d-flex justify-content-between py-2 border-bottom">
-                          <strong>{isEn ? "Origin" : "بلد المنشأ"}</strong>
-                          <span className="text-muted">{isEn ? "Egypt (Fayoum / Minya)" : "مصر (الفيوم / المنيا)"}</span>
-                        </li>
-                        <li className="d-flex justify-content-between py-2 border-bottom">
-                          <strong>{isEn ? "Quality Grade" : "درجة النقاء"}</strong>
-                          <span className="text-muted">{isEn ? "Export Grade A (99.8%)" : "درجة أولى تصدير (99.8%)"}</span>
-                        </li>
-                        <li className="d-flex justify-content-between py-2 border-bottom">
-                          <strong>{isEn ? "Cultivation" : "نوع الزراعة"}</strong>
-                          <span className="text-muted">{isEn ? "Certified 100% Organic" : "عضوي معتمد 100%"}</span>
-                        </li>
-                        <li className="d-flex justify-content-between py-2 border-bottom">
-                          <strong>{isEn ? "Packaging" : "خيارات التعبئة"}</strong>
-                          <span className="text-muted">{isEn ? "1kg - 25kg Kraft / Poly Bags" : "1كجم - 25كجم أكياس كرافت"}</span>
-                        </li>
-                        <li className="d-flex justify-content-between py-2">
-                          <strong>{isEn ? "Rating" : "التقييم"}</strong>
-                          <div className="rating text-warning">
-                            <i className="fas fa-star me-1"></i>
-                            <i className="fas fa-star me-1"></i>
-                            <i className="fas fa-star me-1"></i>
-                            <i className="fas fa-star me-1"></i>
-                            <i className="fas fa-star"></i>
-                          </div>
-                        </li>
-                      </ul>
-                    </div>
-
-                    <div
-                      className="widget case-new-project text-white p-4 rounded text-center"
-                      style={{
-                        background: "linear-gradient(135deg, #0F4229 0%, #1e5a3c 100%)",
-                        boxShadow: "0 10px 30px rgba(15, 66, 41, 0.25)"
-                      }}
-                    >
-                      <i className="flaticon-salad display-4 text-warning mb-3 d-inline-block"></i>
-                      <h4 className="text-white mb-2">
-                        {isEn ? "Need A Custom Bulk Order?" : "هل تحتاج طلبية تصدير خاصة؟"}
-                      </h4>
-                      <p className="text-white-50 mb-4" style={{ fontSize: "14px" }}>
-                        {isEn
-                          ? "We provide tailored milling, lab analysis, and private labeling for international importers."
-                          : "نوفر خدمات الفرز والجرش المخبري والتعبئة الخاصة للعلامات التجارية العالمية."}
-                      </p>
-                      <Link href="/contact" className="theme-btn w-100 mb-2">
-                        {isEn ? "Contact Now" : "تواصل معنا الآن"}
-                        <i className={isEn ? "far fa-arrow-right ms-2" : "far fa-arrow-left me-2"}></i>
-                      </Link>
-                    </div>
-                  </div>
+        <section className="py-14 lg:py-20">
+          <div className="max-w-[1260px] mx-auto px-6 lg:px-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+              {/* Left Sidebar Specs */}
+              <div className="lg:col-span-4 space-y-6">
+                <div className="glass-luxury rounded-[28px] p-6 sm:p-7">
+                  <h4 className="font-headline-sm text-lg font-extrabold text-[#0f2419] dark:text-white pb-3 mb-4 border-b border-black/10 dark:border-white/10">
+                    {isEn ? "Product Specifications" : "مواصفات المنتج"}
+                  </h4>
+                  <ul className="space-y-3 text-sm">
+                    {specs.map((sp, i) => (
+                      <li
+                        key={i}
+                        className="flex items-center justify-between gap-3 py-2 border-b border-black/5 dark:border-white/5"
+                      >
+                        <strong className="text-[#0f2419] dark:text-white font-semibold">
+                          {sp.label}
+                        </strong>
+                        <span className="text-[#4a6355] dark:text-neutral-300 text-end">
+                          {sp.value}
+                        </span>
+                      </li>
+                    ))}
+                    <li className="flex items-center justify-between gap-3 pt-2">
+                      <strong className="text-[#0f2419] dark:text-white font-semibold">
+                        {isEn ? "Rating" : "التقييم"}
+                      </strong>
+                      <div className="flex items-center gap-1 text-[#d6b161]">
+                        {[...Array(5)].map((_, i) => (
+                          <FiStar key={i} className="w-4 h-4 fill-current" />
+                        ))}
+                      </div>
+                    </li>
+                  </ul>
                 </div>
 
-                {/* ── Main Details ───────────────────────────── */}
-                <div className="col-xl-8 col-lg-8">
-                  <div className="case-details">
-                    <div className="case-details-img mb-30 overflow-hidden rounded shadow-sm">
-                      <img
-                        src={product.image}
-                        alt={pName}
-                        className="img-fluid w-100"
-                        style={{ maxHeight: "500px", objectFit: "cover" }}
-                      />
-                    </div>
-
-                    <div className="case-details mt-4">
-                      <div className="d-flex align-items-center justify-content-between flex-wrap mb-3">
-                        <h2 className="mb-0" style={{ color: "#0F4229" }}>{pName}</h2>
-                        <span className="badge bg-success px-3 py-2" style={{ fontSize: "13px" }}>
-                          {isEn ? "In Stock for Export" : "متوفر للتصدير الفوري"}
-                        </span>
-                      </div>
-
-                      <div className="heading-divider"></div>
-
-                      <p className="mb-4" style={{ fontSize: "17px", lineHeight: "1.8", color: "#555" }}>
-                        {pDesc}
-                      </p>
-
-                      <div className="d-flex flex-wrap gap-3 my-4">
-                        <button
-                          type="button"
-                          className="theme-btn"
-                          onClick={handleShare}
-                        >
-                          <i className="far fa-share-alt me-2"></i>
-                          {copied
-                            ? (isEn ? "Link Copied!" : "تم نسخ الرابط!")
-                            : (isEn ? "Share Product" : "مشاركة المنتج")}
-                        </button>
-
-                        <a
-                          href={whatsappUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="theme-border-btn"
-                        >
-                          <i className="fab fa-whatsapp me-2"></i>
-                          {isEn ? "Inquire on WhatsApp" : "طلب عبر واتساب"}
-                        </a>
-
-                        <Link href="/contact" className="theme-border-btn">
-                          <i className="far fa-envelope me-2"></i>
-                          {isEn ? "Request Certificate of Analysis (CoA)" : "طلب شهادة التحليل (CoA)"}
-                        </Link>
-                      </div>
-
-                      <div className="card border-0 bg-light p-4 rounded mt-4">
-                        <h5 className="mb-3" style={{ color: "#0F4229" }}>
-                          <i className="flaticon-high-quality me-2 text-success"></i>
-                          {isEn ? "Quality & Traceability Guarantee" : "ضمان الجودة والتتبع"}
-                        </h5>
-                        <p className="mb-0" style={{ fontSize: "15px", color: "#666" }}>
-                          {isEn
-                            ? "All batches of our herbs and spices are tested for moisture levels, essential oil percentage, microbial contamination, heavy metals, and pesticide residues according to destination standards."
-                            : "تخضع جميع دفعات منتجاتنا لاختبارات فحص دقيقة لنسبة الرطوبة والزيوت العطرية والتحاليل الميكروبيولوجية وخلوها من المعادن الثقيلة ومتبقيات المبيدات وفق معايير بلد الوصول."}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+                <div className="rounded-[28px] bg-gradient-to-br from-[#0f3822] to-[#10b981] text-white p-7 shadow-2xl text-center">
+                  <h4 className="font-headline-sm text-xl font-extrabold mb-2">
+                    {isEn ? "Need A Custom Bulk Order?" : "هل تحتاج طلبية تصدير خاصة؟"}
+                  </h4>
+                  <p className="text-xs sm:text-sm text-white/85 mb-6 leading-relaxed">
+                    {isEn
+                      ? "We provide tailored milling, lab analysis, and private labeling for international importers."
+                      : "نوفر خدمات الفرز والجرش المخبري والتعبئة الخاصة للعلامات التجارية العالمية."}
+                  </p>
+                  <Link
+                    href="/contact"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-white text-[#070b08] hover:bg-[#d1fae5] py-3 px-5 text-xs font-extrabold uppercase tracking-wider transition"
+                  >
+                    <span>{isEn ? "Contact Now" : "تواصل معنا الآن"}</span>
+                    <FiArrowRight className={`w-4 h-4 ${isEn ? "" : "rotate-180"}`} />
+                  </Link>
                 </div>
               </div>
 
-              {/* ── Related Products ──────────────────────────── */}
-              {relatedProducts && relatedProducts.length > 0 && (
-                <div className="related-products mt-5 pt-5 border-top">
-                  <div className="site-heading mb-4 text-center">
-                    <span className="site-title-tagline">{isEn ? "Explore More" : "المزيد من المنتجات"}</span>
-                    <h3 className="site-title">{isEn ? "Related Botanical Products" : "منتجات عشبية ذات صلة"}</h3>
-                    <div className="heading-divider"></div>
+              {/* Main Product Details */}
+              <div className="lg:col-span-8 space-y-6">
+                <div className="glass-luxury p-3 rounded-[32px] overflow-hidden">
+                  <img
+                    src={product.image}
+                    alt={pName}
+                    className="w-full max-h-[480px] object-cover rounded-[24px]"
+                  />
+                </div>
+
+                <div className="glass-luxury rounded-[28px] p-7 sm:p-9 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <h2 className="font-headline-lg text-2xl sm:text-3xl font-extrabold text-[#0f2419] dark:text-white">
+                      {pName}
+                    </h2>
+                    <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#10b981]/15 text-[#059669] dark:text-[#34d399] text-xs font-extrabold uppercase tracking-wider">
+                      <FiCheck className="w-3.5 h-3.5" />
+                      {isEn ? "In Stock for Export" : "متوفر للتصدير الفوري"}
+                    </span>
                   </div>
 
-                  <div className="row mt-4">
-                    {relatedProducts.slice(0, 3).map(rel => {
-                      const relName = isEn
-                        ? (rel.name_en || rel.name)
-                        : (rel.name_ar || rel.name);
-                      const relId = rel._id || rel.id;
-                      return (
-                        <div className="col-md-4 mb-4" key={relId}>
-                          <div className="case-item">
-                            <div className="case-img position-relative overflow-hidden">
-                              <img
-                                className="img-fluid w-100"
-                                src={rel.image}
-                                alt={relName}
-                                style={{ height: "260px", objectFit: "cover" }}
-                              />
-                            </div>
-                            <div className="case-content">
-                              <div className="case-content-info">
-                                <small>{rel.category?.name}</small>
-                                <h4>
-                                  <Link href={`/products/${relId}`}>
-                                    {relName}
-                                  </Link>
-                                </h4>
-                              </div>
-                              <Link href={`/products/${relId}`} className="case-arrow">
-                                <i className={isEn ? "far fa-arrow-right" : "far fa-arrow-left"}></i>
-                              </Link>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
+                  <p className="text-sm sm:text-base text-[#4a6355] dark:text-neutral-300 leading-relaxed">
+                    {pDesc}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-3">
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#5B8C51] to-[#10b981] hover:brightness-110 text-white text-xs font-extrabold uppercase tracking-wider shadow-lg transition"
+                    >
+                      <FaWhatsapp className="w-4 h-4" />
+                      <span>{isEn ? "Inquire via WhatsApp" : "استفسر عبر واتساب"}</span>
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={handleShare}
+                      className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-[#5B8C51]/30 dark:border-white/20 text-[#0f2419] dark:text-white hover:border-[#10b981] text-xs font-bold uppercase tracking-wider transition"
+                    >
+                      <FiShare2 className="w-4 h-4" />
+                      <span>
+                        {copied
+                          ? isEn
+                            ? "Link Copied!"
+                            : "تم نسخ الرابط!"
+                          : isEn
+                          ? "Share Product"
+                          : "مشاركة المنتج"}
+                      </span>
+                    </button>
+
+                    <Link
+                      href="/products"
+                      className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs font-bold uppercase tracking-wider text-[#059669] dark:text-[#34d399] hover:underline"
+                    >
+                      <FiArrowLeft className={`w-4 h-4 ${isEn ? "" : "rotate-180"}`} />
+                      <span>{isEn ? "All Products" : "جميع المنتجات"}</span>
+                    </Link>
                   </div>
                 </div>
-              )}
+              </div>
             </div>
+
+            {/* Related Products */}
+            {relatedProducts && relatedProducts.length > 0 && (
+              <div className="mt-16 pt-12 border-t border-black/10 dark:border-white/10">
+                <h3 className="font-headline-sm text-2xl font-extrabold text-[#0f2419] dark:text-white mb-8">
+                  {isEn ? "Related Botanicals" : "منتجات ذات صلة"}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+                  {relatedProducts.map((rel) => {
+                    const relId = rel._id || rel.id;
+                    const relName = isEn ? rel.name_en || rel.name : rel.name_ar || rel.name;
+                    return (
+                      <Link
+                        key={relId}
+                        href={`/products/${relId}`}
+                        className="glass-luxury group rounded-[26px] p-3.5 hover:-translate-y-1 transition-all flex flex-col"
+                      >
+                        <div className="aspect-[4/3] rounded-[18px] overflow-hidden bg-[#e8f1eb] dark:bg-[#0d1510]">
+                          <img
+                            src={rel.image}
+                            alt={relName}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        </div>
+                        <div className="pt-4 px-2 flex items-center justify-between">
+                          <div>
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-[#059669] dark:text-[#34d399]">
+                              {rel.category?.name}
+                            </span>
+                            <h4 className="font-bold text-base text-[#0f2419] dark:text-white mt-0.5">
+                              {relName}
+                            </h4>
+                          </div>
+                          <FiArrowRight
+                            className={`w-4 h-4 text-[#059669] dark:text-[#34d399] ${
+                              isEn ? "" : "rotate-180"
+                            }`}
+                          />
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
-        </div>
+        </section>
       </main>
     </Layout>
   );
 }
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  // Pre-generate static paths for all products in oldProductsData
-  const paths = oldProductsData.map(p => ({
-    params: { id: p._id }
+  const paths = oldProductsData.map((p) => ({
+    params: { id: p._id },
   }));
 
   return {
     paths,
-    fallback: true
+    fallback: true,
   };
 };
 
 export const getStaticProps: GetStaticProps<ProductDetailsProps> = async ({ params }) => {
   const productId = params?.id as string;
 
-  // First search in oldProductsData
-  let product = oldProductsData.find(p => p._id === productId || p.id === productId);
+  let product = oldProductsData.find((p) => p._id === productId || p.id === productId);
 
-  // If not found in old dataset, attempt API fetch
   if (!product) {
     try {
       const res = await api.get(`/products/${productId}`);
@@ -332,8 +303,8 @@ export const getStaticProps: GetStaticProps<ProductDetailsProps> = async ({ para
           category: {
             _id: apiData.category?._id || "cat",
             name: apiData.category?.name || "Herbs",
-            slug: apiData.category?.slug || "herbs"
-          }
+            slug: apiData.category?.slug || "herbs",
+          },
         };
       }
     } catch {
@@ -341,18 +312,17 @@ export const getStaticProps: GetStaticProps<ProductDetailsProps> = async ({ para
     }
   }
 
-  // Fallback to first product if still not found
   if (!product) {
     product = oldProductsData[0];
   }
 
-  const relatedProducts = oldProductsData.filter(p => p._id !== product?._id).slice(0, 3);
+  const relatedProducts = oldProductsData.filter((p) => p._id !== product?._id).slice(0, 3);
 
   return {
     props: {
       product,
-      relatedProducts
+      relatedProducts,
     },
-    revalidate: 60
+    revalidate: 60,
   };
 };
